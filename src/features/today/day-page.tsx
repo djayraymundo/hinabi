@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { memo, useImperativeHandle, useRef, type Ref } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
-import { useReducedMotion, useSharedValue } from 'react-native-reanimated';
+import type Animated from 'react-native-reanimated';
+import { useAnimatedRef, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 
 import { AppText } from '@/components/app-text';
 import { Icon, type IconName } from '@/components/icon';
@@ -15,7 +16,8 @@ import { t } from '@/i18n';
 import { colors, spacing, TAP } from '@/theme';
 
 import { Big3 } from './big3';
-import { DayScroll, type DayScrollRef } from './day-scroll';
+import type { DaySlide } from './day-pager';
+import { DayScroll } from './day-scroll';
 import { DrinkCounter } from './drink-counter';
 import { Hours, HOURS } from './hours';
 import { Meals } from './meals';
@@ -25,6 +27,9 @@ export type DayPageHandle = { addSticker: (art: string) => void };
 
 type Props = {
   ref?: Ref<DayPageHandle>;
+  slide: DaySlide;
+  place: number;
+  current: boolean;
   date: PlannerDate;
   today: PlannerDate;
   day: Day;
@@ -38,14 +43,14 @@ type Props = {
   onRemoveSticker: (date: PlannerDate, sticker: Sticker) => void;
 };
 
-/** One day's sheet. Memoized, so notices and sheets on the screen do not re-render it. */
-export const DayPage = memo(function DayPage({ ref, date, today, day, nextDay, width, selectedSticker, edit, onGoTo, onPickDate, onSelectSticker, onRemoveSticker }: Props) {
+/** One day's sheet. Memoized, so the days waiting on each side do not re-render with every tap. */
+export const DayPage = memo(function DayPage({ ref, slide, place, current, date, today, day, nextDay, width, selectedSticker, edit, onGoTo, onPickDate, onSelectSticker, onRemoveSticker }: Props) {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
   const payday = usePayday(date);
   const actions = dayActions(date, edit);
 
-  const scroll = useRef<DayScrollRef>(null);
+  const scroll = useAnimatedRef<Animated.ScrollView>();
   const scrollPosition = useSharedValue(0);
   const viewHeight = useSharedValue(0);
   const view = useRef({ hoursTop: 0, slots: [] as { top: number; height: number }[] });
@@ -80,7 +85,10 @@ export const DayPage = memo(function DayPage({ ref, date, today, day, nextDay, w
 
   return (
     <DayScroll
-      ref={scroll}
+      scroller={scroll}
+      slide={slide}
+      place={place}
+      current={current}
       date={date}
       today={today}
       scrollY={scrollPosition}

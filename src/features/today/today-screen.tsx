@@ -7,7 +7,7 @@ import { FloatingButton } from '@/components/floating-button';
 import { NoticeBar, UNDO_MS } from '@/components/notice-bar';
 import { useHoldSwipes } from '@/components/swipe-lock';
 import { StrawPaper } from '@/components/woven';
-import { addDays, type PlannerDate } from '@/domain/dates';
+import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
 import type { Sticker } from '@/domain/day';
 import { stickerArt } from '@/features/stickers/art';
 import { StickerTray } from '@/features/stickers/sticker-tray';
@@ -15,6 +15,7 @@ import { t } from '@/i18n';
 import { colors, spacing, TAP } from '@/theme';
 
 import { DayPage, type DayPageHandle } from './day-page';
+import { DayPager, DaySlot } from './day-pager';
 import { DayPicker } from './day-picker';
 import { dayActions, useDays } from './use-days';
 
@@ -48,35 +49,51 @@ export function TodayScreen() {
     return () => clearTimeout(timer);
   }, [removed]);
 
+  // The open day's place in the column. Longer jumps, and days opened from Week, change in place without sliding.
+  const [place, setPlace] = useState(0);
   const goTo = useCallback(
     (next: PlannerDate) => {
+      const by = daysBetween(date, next);
+      if (Math.abs(by) === 1) setPlace(place + by);
       setSelectedId(null);
       openDay(next);
       AccessibilityInfo.announceForAccessibility(t.date(next));
     },
-    [openDay],
+    [date, place, openDay],
   );
 
   return (
     // The top inset covers the status bar and the camera cutout, so the band always starts below both.
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <StrawPaper />
-      {/* The key opens each day at its top. */}
-      <DayPage
-        key={date}
-        ref={page}
-        date={date}
-        today={today}
-        day={dayOf(date)}
-        nextDay={dayOf(addDays(date, 1))}
-        width={width}
-        selectedSticker={selected}
-        edit={edit}
-        onGoTo={goTo}
-        onPickDate={openPicker}
-        onSelectSticker={setSelectedId}
-        onRemoveSticker={onRemoveSticker}
-      />
+      <DayPager place={place}>
+        {(offset, slide) => {
+          const d = addDays(date, offset);
+          const current = offset === 0;
+          return (
+            // The key opens each day at its top.
+            <DaySlot key={d} slide={slide} place={place + offset} current={current}>
+              <DayPage
+                ref={current ? page : undefined}
+                slide={slide}
+                place={place + offset}
+                current={current}
+                date={d}
+                today={today}
+                day={dayOf(d)}
+                nextDay={dayOf(addDays(d, 1))}
+                width={width}
+                selectedSticker={current ? selected : null}
+                edit={edit}
+                onGoTo={goTo}
+                onPickDate={openPicker}
+                onSelectSticker={setSelectedId}
+                onRemoveSticker={onRemoveSticker}
+              />
+            </DaySlot>
+          );
+        }}
+      </DayPager>
 
       {/* Out of the way while a sticker is being placed. */}
       {!selected && date !== today && <FloatingButton icon="today" text={t.now} hint={t.nowLabel} side="left" onPress={() => goTo(today)} />}

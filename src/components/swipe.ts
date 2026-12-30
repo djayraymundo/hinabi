@@ -24,13 +24,27 @@ export function settleSpring(velocityX: number) {
   return { mass: 4, stiffness: 4 * pull * pull, damping: 8 * pull, velocity: velocityX, overshootClamping: true };
 }
 
-/** Finger travel past the edge that changes the day, in dp. Tune the pull here. */
-export const PULL_AT = 70;
+/** Finger travel past the bottom that opens the next day, in dp. */
+export const PULL_AT_BOTTOM = 70;
+/** Longer at the top, since every day opens there and a downward swipe is easy to make by accident. */
+export const PULL_AT_TOP = 120;
 /** Moving back this far from the furthest point cancels the pull. */
 const PULL_BACK = 15;
-/** A flick this long and this fast (dp per second) counts before reaching PULL_AT. */
+/** At the bottom only, a flick this long and this fast (dp per second) also counts. */
 const FLICK_AT = 25;
 const FLICK_SPEED = 500;
+
+/** How far a pull has come, from 0 to 1. */
+export function pullProgress(dy: number): number {
+  'worklet';
+  return Math.min(1, Math.abs(dy) / (dy < 0 ? PULL_AT_BOTTOM : PULL_AT_TOP));
+}
+
+/** How far the page stretches for this much finger travel. Follows at about half speed, then less and less. */
+export function pullStretch(dy: number, height: number): number {
+  'worklet';
+  return (Math.sign(dy) * height * Math.abs(dy) * 0.55) / (Math.abs(dy) * 0.55 + height);
+}
 
 /**
  * Where a pull past the end of a page stands. Positive is the next day, negative the previous.
@@ -39,7 +53,7 @@ const FLICK_SPEED = 500;
 export function pullStage(dy: number, furthest: number, fromTop: boolean, fromBottom: boolean): -2 | -1 | 0 | 1 | 2 {
   'worklet';
   if (dy === 0 || !(dy < 0 ? fromBottom : fromTop)) return 0;
-  const ready = Math.abs(dy) >= PULL_AT && Math.abs(furthest - dy) < PULL_BACK;
+  const ready = pullProgress(dy) === 1 && Math.abs(furthest - dy) < PULL_BACK;
   if (dy < 0) return ready ? 2 : 1;
   return ready ? -2 : -1;
 }
@@ -50,7 +64,7 @@ export function pullTurn(dy: number, furthest: number, velocityY: number, fromTo
   const stage = pullStage(dy, furthest, fromTop, fromBottom);
   if (stage === 0 || Math.abs(furthest - dy) >= PULL_BACK) return 0;
   const speed = velocityY * Math.sign(dy); // below 0 is moving back
-  const turns = Math.abs(stage) === 2 ? speed > -FLICK_SPEED : Math.abs(dy) >= FLICK_AT && speed >= FLICK_SPEED;
+  const turns = Math.abs(stage) === 2 ? speed > -FLICK_SPEED : dy < 0 && Math.abs(dy) >= FLICK_AT && speed >= FLICK_SPEED;
   if (!turns) return 0;
   return stage > 0 ? 1 : -1;
 }
