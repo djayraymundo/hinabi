@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -17,7 +17,7 @@ import { colors, spacing, TAP } from '@/theme';
 
 import { DayPage, type DayPageHandle } from './day-page';
 import { DayPicker } from './day-picker';
-import { turnPage } from './swipe';
+import { settleSpring, turnPage } from './swipe';
 import { dayActions, useDays } from './use-days';
 import { useToday } from './use-today';
 
@@ -83,11 +83,12 @@ export function TodayScreen() {
   const swipe = usePanGesture({
     enabled: selected === null,
     maxPointers: 1,
-    // Clearly sideways only: 10 up or down before 20 across leaves the touch to scrolling.
-    activeOffsetX: [-20, 20],
-    failOffsetY: [-10, 10],
+    // Clearly sideways only: 5 up or down before 10 across leaves the touch to scrolling.
+    activeOffsetX: [-10, 10],
+    failOffsetY: [-5, 5],
     onActivate: (e) => {
       // Picks the row up where it is, even while it is still settling.
+      cancelAnimation(row);
       grabbedAt.set(row.get() - e.translationX);
     },
     onUpdate: (e) => {
@@ -97,7 +98,7 @@ export function TodayScreen() {
     },
     onDeactivate: (e) => {
       const turn = e.canceled ? 0 : turnPage(row.get() + index * width, e.velocityX, width);
-      row.set(withSpring(-(index + turn) * width, { velocity: e.velocityX, overshootClamping: true }));
+      row.set(withSpring(-(index + turn) * width, settleSpring(e.velocityX)));
       if (turn !== 0) scheduleOnRN(step, turn);
     },
   });
