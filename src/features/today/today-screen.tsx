@@ -7,6 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { AppText } from '@/components/app-text';
 import { Icon } from '@/components/icon';
+import { NoticeBar, UNDO_MS } from '@/components/notice-bar';
 import { StrawPaper } from '@/components/woven';
 import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
 import type { Sticker } from '@/domain/day';
@@ -20,8 +21,6 @@ import { DayPicker } from './day-picker';
 import { settleSpring, turnPage } from './swipe';
 import { dayActions, useDays } from './use-days';
 import { useToday } from './use-today';
-
-const UNDO_MS = 8000;
 
 export function TodayScreen() {
   const insets = useSafeAreaInsets();
@@ -147,19 +146,14 @@ export function TodayScreen() {
         </Pressable>
       )}
       {!selected && removed?.date === date && (
-        <View style={[styles.floating, styles.undo]}>
-          <AppText style={[styles.onTalong, styles.fill]}>{t.stickerRemoved(stickerArt[removed.sticker.art].name)}</AppText>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              dayActions(removed.date, edit).restoreSticker(removed.sticker);
-              setRemoved(null);
-            }}
-            style={({ pressed }) => [styles.undoButton, pressed && styles.pressed]}
-          >
-            <AppText variant="control" style={styles.undoText}>{t.undo}</AppText>
-          </Pressable>
-        </View>
+        <NoticeBar
+          text={t.stickerRemoved(stickerArt[removed.sticker.art].name)}
+          onUndo={() => {
+            dayActions(removed.date, edit).restoreSticker(removed.sticker);
+            setRemoved(null);
+          }}
+          style={styles.undo}
+        />
       )}
 
       <StickerTray visible={open === 'stickers'} onClose={close} onPick={(art) => { close(); page.current?.addSticker(art); }} />
@@ -190,9 +184,7 @@ const styles = StyleSheet.create({
   floating: { position: 'absolute', bottom: spacing.md, minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: TAP / 2, boxShadow: '0 3px 8px rgba(59, 31, 58, 0.35)' },
   stickerButton: { right: spacing.md, backgroundColor: colors.talong },
   now: { left: spacing.md, backgroundColor: colors.straw, borderWidth: 1.5, borderColor: colors.talong },
-  undo: { left: spacing.md, right: spacing.md, bottom: spacing.md + TAP + spacing.sm, backgroundColor: colors.talong },
-  undoButton: { minHeight: TAP, minWidth: TAP, justifyContent: 'center', alignItems: 'flex-end' },
-  undoText: { color: colors.dilaw, textDecorationLine: 'underline' },
+  undo: { bottom: spacing.md + TAP + spacing.sm },
   onTalong: { color: colors.onTalong },
   pressed: { opacity: 0.7 },
 });

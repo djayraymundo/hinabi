@@ -1,19 +1,18 @@
 import { useCallback, useState } from 'react';
 
+import { billsBeforePayday } from '@/domain/bills';
 import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
 import { moveToNextDay, saveBig3, saveBlock, topZ, type Big3Item, type Day, type Meal, type Sticker } from '@/domain/day';
 import { nextPayday } from '@/domain/payday';
+import { useBills } from '@/features/bills/use-bills';
 import { useProfile } from '@/features/settings/use-profile';
-import { sampleBills, sampleDay } from '@/mocks/sample-days';
+import { newId } from '@/mocks/new-id';
+import { sampleDay } from '@/mocks/sample-days';
 
 type Days = Record<PlannerDate, Day>;
 
 /** Changes one or more dates together. Returning null changes nothing. */
 export type EditDays = (dates: PlannerDate[], change: (...days: Day[]) => Day[] | null) => void;
-
-let lastId = 0;
-// shortcut: unique only while the app is open, switch to UUIDs when SQLite arrives
-const newId = () => `new-${++lastId}`;
 
 /** Every date's entries. In memory only, over sample data tied to `openedOn`. */
 export function useDays(openedOn: PlannerDate) {
@@ -31,11 +30,12 @@ export function useDays(openedOn: PlannerDate) {
   return { dayOf: (date: PlannerDate) => read(changed, date), edit };
 }
 
-/** Null until a payday is set. The payday is real, the bills are still sample data. */
+/** Null until a payday is set. Uses the same bills as the Bayarin list. */
 export function usePayday(date: PlannerDate) {
   const { profile } = useProfile();
+  const { bills, payments } = useBills();
   const next = nextPayday(date, profile.payday, profile.movePayday);
-  return next && { nightsLeft: daysBetween(date, next), bills: sampleBills };
+  return next && { nightsLeft: daysBetween(date, next), bills: billsBeforePayday(bills, payments, next) };
 }
 
 /** Everything a user can change on one date. */

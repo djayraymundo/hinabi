@@ -3,7 +3,15 @@ import { test } from 'node:test';
 
 import { addDays, daysBetween, fromLocalDate, toLocalDate } from './dates.ts';
 import { moveToNextDay, nextEmptyMeal, saveBig3, saveBlock, topZ, type Day } from './day.ts';
-import { formatPeso } from './money.ts';
+import { formatPeso, parsePeso } from './money.ts';
+
+test('typed amounts become centavos', () => {
+  assert.equal(parsePeso('1,499.50'), 149950);
+  assert.equal(parsePeso('₱ 1499.5'), 149950);
+  assert.equal(parsePeso('19.99'), 1999);
+  assert.equal(parsePeso(' '), null);
+  for (const bad of ['1499,50', '-5', 'abc', '1.234', '.']) assert.equal(parsePeso(bad), undefined);
+});
 
 test('dates cross months, years, and leap days', () => {
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');

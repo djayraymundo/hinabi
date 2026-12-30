@@ -3,6 +3,7 @@ import { AccessibilityInfo, Platform, Pressable, StyleSheet, useWindowDimensions
 
 import { AppText } from '@/components/app-text';
 import { BottomSheet } from '@/components/bottom-sheet';
+import { CheckBox } from '@/components/check-box';
 import { EntrySheet } from '@/components/entry-sheet';
 import { Icon } from '@/components/icon';
 import { WovenEdge } from '@/components/woven';
@@ -48,9 +49,7 @@ export function Big3({ items, tomorrow, onToggle, onMove, onSave, onRemove }: Pr
                   onPress={() => onToggle(item.id)}
                   style={({ pressed }) => [styles.check, pressed && styles.pressed]}
                 >
-                  <View style={[styles.box, { borderColor: ink }]}>
-                    {item.done && <Icon name="check" size={18} color={ink} strokeWidth={3} />}
-                  </View>
+                  <CheckBox checked={item.done} color={ink} />
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -139,7 +138,6 @@ const styles = StyleSheet.create({
   content: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' },
   entry: { flexGrow: 1, flexShrink: 1, minHeight: 60, flexDirection: 'row' },
   check: { width: TAP, alignItems: 'center', justifyContent: 'center' },
-  box: { width: 24, height: 24, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, justifyContent: 'center', paddingRight: spacing.xs, paddingVertical: spacing.sm },
   add: { minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.ms, paddingHorizontal: 13, borderBottomWidth: 1, borderColor: colors.line },
   later: { minHeight: TAP, justifyContent: 'center', paddingLeft: spacing.sm, paddingRight: spacing.ms },

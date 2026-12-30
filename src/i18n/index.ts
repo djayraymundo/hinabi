@@ -1,16 +1,10 @@
+import type { BillSummary } from '@/domain/bills';
 import type { PlannerDate } from '@/domain/dates';
 import type { Meal } from '@/domain/day';
 import { formatPeso } from '@/domain/money';
 
 import app from '../../app.json';
-import { dayName, fullDate } from './dates';
-
-export type BillSummary = {
-  billCount: number;
-  totalCentavos: number;
-  /** How many of `billCount` have no amount yet. */
-  withoutAmount: number;
-};
+import { dayName, fullDate, monthName } from './dates';
 
 export const t = {
   tabs: { today: 'Today', week: 'Week', month: 'Month', lists: 'Lists' },
@@ -25,6 +19,7 @@ export const t = {
 
   dayName,
   fullDate,
+  monthName,
   /** For screen readers: "Miyerkules, Enero 13, 2027" */
   date: (date: PlannerDate) => `${dayName(date)}, ${fullDate(date)}`,
   pickDate: 'Pumili ng petsa',
@@ -44,6 +39,48 @@ export const t = {
   },
   openBills: 'Buksan ang Bayarin',
   setPayday: 'Ilagay ang araw ng sahod',
+
+  bayarin: 'Bayarin',
+  beforePayday: 'Bago mag-sahod',
+  afterPayday: 'Pagkatapos ng sahod',
+  paid: 'Bayad na',
+  nextPayday: (date: PlannerDate) => `Sahod: ${dayName(date)}, ${fullDate(date)}`,
+  billsTotal: ({ billCount, totalCentavos, withoutAmount }: BillSummary) => {
+    if (billCount === 0) return 'Walang bayarin';
+    return withoutAmount < billCount ? formatPeso(totalCentavos) : 'Wala pang halaga';
+  },
+  billsCount: ({ billCount, withoutAmount }: BillSummary) =>
+    `${billCount} bayarin${withoutAmount ? `, ${withoutAmount} ang walang halaga` : ''}`,
+  noPayday: 'Nakaayos muna ayon sa buwan.',
+  billsEmpty: 'Wala pang bayarin. Simulan natin sa isa.',
+  addBill: 'Magdagdag ng bayarin',
+  editBill: 'I-edit ang bayarin',
+  billName: 'Pangalan ng bayarin',
+  billNameHint: 'Halimbawa: Kuryente',
+  dueDay: 'Araw ng bayaran (1 hanggang 31)',
+  dueOn: (date: PlannerDate) => `Bayaran sa ${fullDate(date)}`,
+  amount: 'Halaga (puwedeng blangko)',
+  amountHint: 'Halimbawa: 1,499.50',
+  amountWrong: 'Hindi mabasa ang halaga. Subukan ang ganito: 1,499.50',
+  monthly: 'Ulitin buwan-buwan',
+  noAmount: 'Walang halaga',
+  overdue: 'Lampas na sa petsa',
+  billPaid: (name: string) => `Bayad na: ${name}`,
+  billRemoved: (name: string) => `Binura: ${name}`,
+
+  palengke: 'Palengke',
+  palengkeEmpty: 'Wala pang bibilhin. Ano ang kailangan?',
+  item: 'Bibilhin',
+  itemHint: 'Ano ang bibilhin?',
+  quantity: 'Dami, puwedeng blangko',
+  quantityHint: 'Dami',
+  addItem: 'Idagdag sa palengke',
+  copyToMessenger: 'Copy to Messenger',
+  messengerTitle: 'Palengke:',
+  copied: 'Nakopya na. I-paste sa Messenger.',
+  copyFailed: 'Hindi nakopya. Subukan ulit.',
+  clearBought: 'Alisin ang nabili',
+  boughtCleared: (n: number) => `Inalis ang ${n} nabili`,
 
   appName: app.expo.name,
   plannerOf: (name: string) => `Planner ni ${name}`,

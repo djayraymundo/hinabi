@@ -42,23 +42,30 @@ export function EntrySheet({ title, text, placeholder, onSave, onDelete, onClose
         selectionColor={colors.magenta}
         style={styles.input}
       />
-      <View style={styles.actions}>
-        {text !== '' && (
-          <Pressable accessibilityRole="button" onPress={() => { onDelete(); onClose(); }} style={({ pressed }) => [styles.button, pressed && styles.dim]}>
-            <AppText variant="control" style={styles.delete}>{t.remove}</AppText>
-          </Pressable>
-        )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !ready }}
-          disabled={!ready}
-          onPress={save}
-          style={({ pressed }) => [styles.button, styles.save, (pressed || !ready) && styles.dim]}
-        >
-          <AppText variant="control" style={{ color: colors.onTalong }}>{t.save}</AppText>
-        </Pressable>
-      </View>
+      <SheetActions ready={ready} onSave={save} onDelete={text === '' ? undefined : () => { onDelete(); onClose(); }} />
     </BottomSheet>
+  );
+}
+
+/** Save, plus delete when there is something to delete. */
+export function SheetActions({ ready, onSave, onDelete }: { ready: boolean; onSave: () => void; onDelete?: () => void }) {
+  return (
+    <View style={styles.actions}>
+      {onDelete && (
+        <Pressable accessibilityRole="button" onPress={onDelete} style={({ pressed }) => [styles.button, pressed && styles.dim]}>
+          <AppText variant="control" style={styles.delete}>{t.remove}</AppText>
+        </Pressable>
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !ready }}
+        disabled={!ready}
+        onPress={onSave}
+        style={({ pressed }) => [styles.button, styles.save, (pressed || !ready) && styles.dim]}
+      >
+        <AppText variant="control" style={{ color: colors.onTalong }}>{t.save}</AppText>
+      </Pressable>
+    </View>
   );
 }
 

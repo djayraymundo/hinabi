@@ -111,7 +111,7 @@ export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, s
           </Pressable>
         </View>
 
-        <Pressable accessibilityRole="button" accessibilityHint={payday ? t.openBills : undefined} onPress={() => router.navigate(payday ? '/lists' : '/settings')} style={({ pressed }) => [styles.payday, pressed && styles.pressed]}>
+        <Pressable accessibilityRole="button" accessibilityHint={payday ? t.openBills : undefined} onPress={() => router.navigate(payday ? { pathname: '/lists', params: { list: 'bayarin' } } : '/settings')} style={({ pressed }) => [styles.payday, pressed && styles.pressed]}>
           <View style={styles.fill}>
             <AppText variant="bodyBold" numberOfLines={1} adjustsFontSizeToFit>{payday ? t.payday(payday.nightsLeft) : t.setPayday}</AppText>
             {payday && <AppText numberOfLines={1} adjustsFontSizeToFit>{t.bills(payday.bills)}</AppText>}
