@@ -207,7 +207,7 @@ Never joke about a user's lack of money, debt, or missed payments.
 * Do not build SQLite, reminders, or backup yet.
 * Screens receive data through hooks so real data can replace the mocks later.
 * The visual direction is Banig (Section 8). Update the Banig preview in `design/directions.html` and get my approval before setting up Expo.
-* Order: project setup, theme and core components, Today, Lists, Week, Month, Settings, then the sticker prototype on a real Android phone.
+* Order: project setup, theme and core components, Today, the sticker prototype, Lists, Week, Month, then Settings. The sticker prototype now comes before the Lists screen, and it still needs a test on a real Android phone.
 * Stop after each screen for my review.
 
 ### After I approve the UI
@@ -248,7 +248,7 @@ Update these if the project scripts change.
 npx expo start          # run the app
 npx tsc --noEmit        # type check
 npx expo lint           # lint
-npx jest                # tests, after Jest is set up
+npm test                # tests
 npx expo-doctor         # dependency and config check
 ```
 

@@ -1,201 +1,198 @@
-import { useRouter } from 'expo-router';
-import { useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type PropsWithChildren } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { AppText } from '@/components/app-text';
 import { Icon } from '@/components/icon';
-import { BAND_HEIGHT, StrawPaper, WovenBand } from '@/components/woven';
-import { addDays, type PlannerDate } from '@/domain/dates';
+import { StrawPaper } from '@/components/woven';
+import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
+import type { Sticker } from '@/domain/day';
 import { stickerArt } from '@/features/stickers/art';
-import { findLanding } from '@/features/stickers/landing';
-import { PAGE_ASPECT, StickerLayer } from '@/features/stickers/sticker-layer';
 import { StickerTray } from '@/features/stickers/sticker-tray';
 import { t } from '@/i18n';
-import { sampleMealChips } from '@/mocks/sample-days';
 import { colors, spacing, TAP } from '@/theme';
 
-import { Big3 } from './big3';
+import { DayPage, type DayPageHandle } from './day-page';
 import { DayPicker } from './day-picker';
-import { DrinkCounter } from './drink-counter';
-import { Hours, HOURS } from './hours';
-import { Meals } from './meals';
-import { useDay } from './use-day';
+import { turnPage } from './swipe';
+import { dayActions, useDays } from './use-days';
 import { useToday } from './use-today';
 
-const SWIPE_DISTANCE = 60;
-const SWIPE_SPEED = 600;
+const UNDO_MS = 8000;
 
 export function TodayScreen() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const reducedMotion = useReducedMotion();
 
   const today = useToday();
+  // Page positions and sample days stay tied to the date the app opened, even if midnight passes.
+  const [openedOn] = useState(today);
   // null follows today, so the sheet moves on by itself after midnight.
   const [picked, setPicked] = useState<PlannerDate | null>(null);
   const date = picked ?? today;
-  const { day, nextDay, payday, toggleBig3, moveBig3, addDrink, addSticker } = useDay(date, today);
+  const { dayOf, edit } = useDays(openedOn);
 
   const [open, setOpen] = useState<'stickers' | 'date' | null>(null);
   const close = () => setOpen(null);
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const view = useRef({ scrollY: 0, height: 0, hoursTop: 0, slots: [] as { top: number; height: number }[] });
+  const openPicker = useCallback(() => setOpen('date'), []);
+  const page = useRef<DayPageHandle>(null);
 
-  const goTo = (next: PlannerDate) => {
-    view.current.scrollY = 0;
-    setPicked(next === today ? null : next);
-    AccessibilityInfo.announceForAccessibility(t.date(next));
-  };
-  const step = (days: 1 | -1) => goTo(addDays(date, days));
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Looked up on the open day, so a selection can never outlive its sticker.
+  const selected = dayOf(date).stickers.some((s) => s.id === selectedId) ? selectedId : null;
 
-  const slide = useSharedValue(0);
-  const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateX: slide.get() }] }));
+  const [removed, setRemoved] = useState<{ date: PlannerDate; sticker: Sticker } | null>(null);
+  const onRemoveSticker = useCallback((from: PlannerDate, sticker: Sticker) => {
+    setSelectedId(null);
+    setRemoved({ date: from, sticker });
+    AccessibilityInfo.announceForAccessibility(t.stickerRemoved(stickerArt[sticker.art].name));
+  }, []);
+  useEffect(() => {
+    if (!removed) return;
+    const timer = setTimeout(() => setRemoved(null), UNDO_MS);
+    return () => clearTimeout(timer);
+  }, [removed]);
+
+  const goTo = useCallback(
+    (next: PlannerDate) => {
+      setSelectedId(null);
+      setPicked(next === today ? null : next);
+      AccessibilityInfo.announceForAccessibility(t.date(next));
+    },
+    [today],
+  );
+  const step = (days: number) => goTo(addDays(date, days));
+
+  // Every day has a fixed place in one long row, so nothing jumps when the date changes mid-swipe.
+  const index = daysBetween(openedOn, date);
+  const row = useSharedValue(0);
+  const settled = useRef({ index, width });
+  useEffect(() => {
+    const from = settled.current;
+    settled.current = { index, width };
+    const next = -index * width;
+    // After a swipe this is the spring already running, which simply carries on.
+    if (from.width === width && Math.abs(from.index - index) === 1) row.set(withSpring(next, { overshootClamping: true }));
+    else if (from.width !== width || from.index !== index) row.set(next);
+  }, [index, width, row]);
+
+  const grabbedAt = useSharedValue(0);
   const swipe = usePanGesture({
-    activeOffsetX: [-24, 24],
-    failOffsetY: [-14, 14],
+    enabled: selected === null,
+    maxPointers: 1,
+    // Clearly sideways only: 10 up or down before 20 across leaves the touch to scrolling.
+    activeOffsetX: [-20, 20],
+    failOffsetY: [-10, 10],
+    onActivate: (e) => {
+      // Picks the row up where it is, even while it is still settling.
+      grabbedAt.set(row.get() - e.translationX);
+    },
     onUpdate: (e) => {
-      'worklet';
-      if (!reducedMotion) slide.set(e.translationX * 0.35);
+      const at = grabbedAt.get() + e.translationX;
+      // Only the days on each side are ready.
+      row.set(Math.min((1 - index) * width, Math.max((-1 - index) * width, at)));
     },
     onDeactivate: (e) => {
-      'worklet';
-      const far = Math.abs(e.translationX) > SWIPE_DISTANCE || Math.abs(e.velocityX) > SWIPE_SPEED;
-      if (!e.canceled && far) scheduleOnRN(step, e.translationX < 0 ? 1 : -1);
-    },
-    onFinalize: () => {
-      'worklet';
-      slide.set(reducedMotion ? 0 : withTiming(0, { duration: 180 }));
+      const turn = e.canceled ? 0 : turnPage(row.get() + index * width, e.velocityX, width);
+      row.set(withSpring(-(index + turn) * width, { velocity: e.velocityX, overshootClamping: true }));
+      if (turn !== 0) scheduleOnRN(step, turn);
     },
   });
-
-  const pickSticker = (art: string) => {
-    close();
-    const { scrollY, height, hoursTop, slots } = view.current;
-    const pageHeight = width * PAGE_ASPECT;
-    const slotsOnPage = slots.map(({ top, height: h }, i) => ({
-      top: top + hoursTop,
-      height: h,
-      free: !day.blocks.some((b) => b.hour === HOURS[i]),
-    }));
-    const y = findLanding(slotsOnPage, day.stickers.map((s) => s.yRatio * pageHeight), scrollY) ?? scrollY + height / 2;
-    addSticker({ art, xRatio: 0.76 - (day.stickers.length % 3) * 0.04, yRatio: y / pageHeight });
-    // Bring it into view, clear of the floating buttons.
-    if (y < scrollY + 60 || y > scrollY + height - 130) scroll.current?.scrollTo({ y: Math.max(0, y - height / 2), animated: !reducedMotion });
-    AccessibilityInfo.announceForAccessibility(t.stickerAdded(stickerArt[art].name));
-  };
 
   return (
     // The top inset covers the status bar and the camera cutout, so the band always starts below both.
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <StrawPaper />
       <GestureDetector gesture={swipe}>
-        <Animated.View style={[styles.fill, slideStyle]}>
-          <ScrollView
-            key={date}
-            ref={scroll}
-            onLayout={(e) => { view.current.height = e.nativeEvent.layout.height; }}
-            onScroll={(e) => { view.current.scrollY = e.nativeEvent.contentOffset.y; }}
-            scrollEventThrottle={100}
-            showsVerticalScrollIndicator={false}
-          >
-            <WovenBand />
-            <View style={styles.sheet}>
-              <View style={styles.header}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t.date(date)}
-                  accessibilityHint={t.pickDate}
-                  accessibilityActions={[{ name: 'next', label: t.nextDay }, { name: 'previous', label: t.previousDay }]}
-                  onAccessibilityAction={(e) => {
-                    if (e.nativeEvent.actionName === 'next') step(1);
-                    if (e.nativeEvent.actionName === 'previous') step(-1);
-                  }}
-                  onPress={() => setOpen('date')}
-                  style={({ pressed }) => [styles.date, pressed && styles.pressed]}
-                >
-                  <AppText variant="date" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.dateText, width < 380 && styles.dateSmall]}>
-                    {t.date(date)}
-                  </AppText>
-                  <Icon name="down" size={20} />
-                </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={t.settings} onPress={() => router.push('/settings')} style={({ pressed }) => [styles.settings, pressed && styles.pressed]}>
-                  <Icon name="settings" />
-                </Pressable>
-              </View>
-
-              <Pressable accessibilityRole="button" accessibilityHint={t.openBills} onPress={() => router.navigate('/lists')} style={({ pressed }) => [styles.payday, pressed && styles.pressed]}>
-                <View style={styles.fill}>
-                  <AppText variant="bodyBold" numberOfLines={1} adjustsFontSizeToFit>{t.payday(payday.nightsLeft)}</AppText>
-                  <AppText numberOfLines={1} adjustsFontSizeToFit>{t.bills(payday)}</AppText>
-                </View>
-                <Icon name="right" size={20} />
-              </Pressable>
-
-              <Heading style={styles.firstHeading}>{t.big3}</Heading>
-              <Big3 items={day.big3} tomorrow={nextDay.big3} onToggle={toggleBig3} onMove={moveBig3} />
-
-              <Heading>{t.hours}</Heading>
-              <View onLayout={(e) => { view.current.hoursTop = BAND_HEIGHT + e.nativeEvent.layout.y; }}>
-                <Hours blocks={day.blocks} onSlotLayout={(i, slot) => { view.current.slots[i] = slot; }} />
-              </View>
-
-              <Heading>{t.meals}</Heading>
-              <Meals meals={day.meals} suggestions={sampleMealChips} />
-
-              <Heading>{t.drinks}</Heading>
-              <DrinkCounter name={t.tubig} count={day.tubig} cells={8} color={colors.dahon} onChange={(n) => addDrink('tubig', n)} />
-              <DrinkCounter name={t.kape} count={day.kape} cells={3} color={colors.magenta} onChange={(n) => addDrink('kape', n)} />
-
-              <AppText variant="note" style={styles.note}>{t.sampleNote}</AppText>
-            </View>
-            <StickerLayer stickers={day.stickers} pageWidth={width} />
-          </ScrollView>
-        </Animated.View>
+        <View style={styles.fill} collapsable={false}>
+          {[-1, 0, 1].map((offset) => {
+            const d = addDays(date, offset);
+            const current = offset === 0;
+            return (
+              <PageSlot key={d} row={row} left={(index + offset) * width} current={current}>
+                <DayPage
+                  ref={current ? page : undefined}
+                  date={d}
+                  openedOn={openedOn}
+                  day={dayOf(d)}
+                  nextDay={dayOf(addDays(d, 1))}
+                  width={width}
+                  selectedSticker={current ? selected : null}
+                  edit={edit}
+                  onGoTo={goTo}
+                  onPickDate={openPicker}
+                  onSelectSticker={setSelectedId}
+                  onRemoveSticker={onRemoveSticker}
+                />
+              </PageSlot>
+            );
+          })}
+        </View>
       </GestureDetector>
 
-      {date !== today && (
+      {/* Out of the way while a sticker is being placed. */}
+      {!selected && date !== today && (
         <Pressable accessibilityRole="button" accessibilityHint={t.nowLabel} onPress={() => goTo(today)} style={({ pressed }) => [styles.floating, styles.now, pressed && styles.pressed]}>
           <Icon name="today" size={22} />
           <AppText variant="control">{t.now}</AppText>
         </Pressable>
       )}
-      <Pressable accessibilityRole="button" accessibilityHint={t.stickerTray} onPress={() => setOpen('stickers')} style={({ pressed }) => [styles.floating, styles.stickerButton, pressed && styles.pressed]}>
-        <Icon name="sticker" size={22} color={colors.onTalong} />
-        <AppText variant="control" style={{ color: colors.onTalong }}>{t.sticker}</AppText>
-      </Pressable>
+      {!selected && (
+        <Pressable accessibilityRole="button" accessibilityHint={t.stickerTray} onPress={() => setOpen('stickers')} style={({ pressed }) => [styles.floating, styles.stickerButton, pressed && styles.pressed]}>
+          <Icon name="sticker" size={22} color={colors.onTalong} />
+          <AppText variant="control" style={styles.onTalong}>{t.sticker}</AppText>
+        </Pressable>
+      )}
+      {!selected && removed?.date === date && (
+        <View style={[styles.floating, styles.undo]}>
+          <AppText style={[styles.onTalong, styles.fill]}>{t.stickerRemoved(stickerArt[removed.sticker.art].name)}</AppText>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              dayActions(removed.date, edit).restoreSticker(removed.sticker);
+              setRemoved(null);
+            }}
+            style={({ pressed }) => [styles.undoButton, pressed && styles.pressed]}
+          >
+            <AppText variant="control" style={styles.undoText}>{t.undo}</AppText>
+          </Pressable>
+        </View>
+      )}
 
-      <StickerTray visible={open === 'stickers'} onClose={close} onPick={pickSticker} />
+      <StickerTray visible={open === 'stickers'} onClose={close} onPick={(art) => { close(); page.current?.addSticker(art); }} />
       <DayPicker visible={open === 'date'} date={date} onClose={close} onPick={goTo} />
     </View>
   );
 }
 
-function Heading({ children, style }: { children: string; style?: object }) {
-  return <AppText variant="heading" accessibilityRole="header" style={[styles.heading, style]}>{children}</AppText>;
+type SlotProps = PropsWithChildren<{ row: SharedValue<number>; left: number; current: boolean }>;
+
+/** Moves each page by itself, so touches always land inside its bounds. */
+function PageSlot({ row, left, current, children }: SlotProps) {
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: row.get() + left }] }));
+  return (
+    <Animated.View
+      style={[StyleSheet.absoluteFill, style]}
+      accessibilityElementsHidden={!current}
+      importantForAccessibility={current ? 'auto' : 'no-hide-descendants'}
+    >
+      {children}
+    </Animated.View>
+  );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.straw },
+  screen: { flex: 1, backgroundColor: colors.straw, overflow: 'hidden' },
   fill: { flex: 1 },
-  // Room at the end for the floating sticker button, so it never hides the last controls.
-  sheet: { paddingHorizontal: spacing.ml, paddingBottom: 96 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingTop: spacing.xs },
-  date: { flex: 1, minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  dateText: { flexShrink: 1 },
-  // Longest date, such as "Miy, Setyembre 30", still fits a 360dp phone.
-  dateSmall: { fontSize: 24 },
-  settings: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center', marginRight: -spacing.ms },
-  payday: { minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  heading: { marginTop: spacing.lg, marginBottom: spacing.sm },
-  firstHeading: { marginTop: spacing.ms },
-  note: { marginTop: spacing.lg },
   floating: { position: 'absolute', bottom: spacing.md, minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: TAP / 2, boxShadow: '0 3px 8px rgba(59, 31, 58, 0.35)' },
   stickerButton: { right: spacing.md, backgroundColor: colors.talong },
   now: { left: spacing.md, backgroundColor: colors.straw, borderWidth: 1.5, borderColor: colors.talong },
+  undo: { left: spacing.md, right: spacing.md, bottom: spacing.md + TAP + spacing.sm, backgroundColor: colors.talong },
+  undoButton: { minHeight: TAP, minWidth: TAP, justifyContent: 'center', alignItems: 'flex-end' },
+  undoText: { color: colors.dilaw, textDecorationLine: 'underline' },
+  onTalong: { color: colors.onTalong },
   pressed: { opacity: 0.7 },
 });

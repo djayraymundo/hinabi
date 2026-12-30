@@ -18,3 +18,20 @@ export function findLanding(slots: Slot[], stickerYs: number[], from: number): n
   }
   return pairs.find(below) ?? pairs.at(-1) ?? singles.at(-1) ?? null;
 }
+
+type Point = { x: number; y: number };
+
+const STEP = 40;
+const COLUMNS = 5;
+const TOO_CLOSE = 32;
+
+/** Steps left, then down, until the spot is not right on top of another sticker. Wraps at the page end. */
+export function stepAside(spot: Point, others: Point[], pageHeight: number): Point {
+  const spots = COLUMNS * Math.floor(pageHeight / STEP);
+  for (let i = 0; i < spots; i++) {
+    const x = spot.x - (i % COLUMNS) * STEP;
+    const y = (spot.y + Math.floor(i / COLUMNS) * STEP) % pageHeight;
+    if (others.every((o) => Math.hypot(o.x - x, o.y - y) >= TOO_CLOSE)) return { x, y };
+  }
+  return spot; // shortcut: a page with no free spot at all (200+ stickers) stacks them, revisit if that is ever real
+}

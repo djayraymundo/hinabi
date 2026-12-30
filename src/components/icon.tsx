@@ -13,6 +13,7 @@ const paths = {
   check: 'm4 13 5 5L20 6',
   minus: 'M6 12h12',
   plus: 'M6 12h12M12 6v12',
+  trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
   sticker: 'M20 13V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7zM20 13h-5a2 2 0 0 0-2 2v5',
 } as const;
 

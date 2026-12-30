@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { addDays, daysBetween, fromLocalDate, toLocalDate } from './dates.ts';
-import { moveToNextDay, type Day } from './day.ts';
+import { moveToNextDay, nextEmptyMeal, saveBig3, saveBlock, topZ, type Day } from './day.ts';
 import { formatPeso } from './money.ts';
 
 test('dates cross months, years, and leap days', () => {
@@ -39,4 +39,30 @@ test('moving to the next day', () => {
   assert.equal(moveToNextDay(day('a', 'b'), full, 'a'), null);
   assert.deepEqual(moveToNextDay(day('a', 'b'), full, 'a', 'y')!.map(ids), ['y,b', 'x,a,z']);
   assert.equal(moveToNextDay(day('b'), day(), 'a'), null);
+});
+
+test('editing entries', () => {
+  const item = { id: 'c', text: 'Bago', done: false };
+  assert.equal(ids(saveBig3(day('a', 'b'), item)), 'a,b,c');
+  assert.equal(ids(saveBig3(day('x', 'y', 'z'), item)), 'x,y,z'); // never a fourth
+  assert.equal(saveBig3(day('x', 'c', 'z'), item).big3[1].text, 'Bago');
+
+  const nine = saveBlock(day(), 9, 'Meeting');
+  assert.deepEqual(nine.blocks, [{ hour: 9, text: 'Meeting' }]);
+  assert.deepEqual(saveBlock(nine, 9, 'Laba').blocks, [{ hour: 9, text: 'Laba' }]);
+  assert.deepEqual(saveBlock(nine, 9, '').blocks, []);
+  assert.deepEqual(saveBlock(nine, 8, ''), nine);
+});
+
+test('chips fill the next empty meal', () => {
+  const { meals } = day();
+  assert.equal(nextEmptyMeal(meals), 'almusal');
+  assert.equal(nextEmptyMeal({ ...meals, almusal: 'a', merienda: 'b' }), 'tanghalian');
+  assert.equal(nextEmptyMeal({ almusal: 'a', tanghalian: 'b', merienda: 'c', hapunan: 'd' }), undefined);
+});
+
+test('the front sticker', () => {
+  const s = { id: 's', art: 'kape', xRatio: 0, yRatio: 0, scale: 1, rotation: 0 };
+  assert.equal(topZ([]), 0);
+  assert.equal(topZ([{ ...s, zIndex: 7 }, { ...s, zIndex: 2 }]), 8);
 });

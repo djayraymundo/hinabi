@@ -21,6 +21,9 @@ export const t = {
   settings: 'Settings',
   close: 'Isara',
   cancel: 'Kanselahin',
+  save: 'I-save',
+  remove: 'Burahin',
+  edit: (text: string) => `I-edit: ${text}`,
   notBuilt: (name: string) => `Ginagawa pa ang ${name}. Susunod na ito.`,
   sampleNote: 'Sample data lang ito. Mawawala ang mga pagbabago kapag isinara ang app.',
 
@@ -48,6 +51,9 @@ export const t = {
 
   big3: 'Big 3',
   big3Empty: 'Wala pang plano. Simulan natin sa isa.',
+  big3Add: 'Magdagdag',
+  big3AddLabel: 'Magdagdag sa Big 3',
+  big3Hint: 'Ano ang mahalaga ngayon?',
   tomorrow: 'Bukas na lang',
   tomorrowLabel: (text: string) => `Bukas na lang: ${text}`,
   movedToTomorrow: 'Nailipat na sa bukas. Okay lang.',
@@ -58,10 +64,14 @@ export const t = {
   hours: 'Oras',
   hour: (h: number) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`,
   hourEmpty: 'Wala pang plano',
+  hourHint: 'Ano ang plano?',
 
   meals: 'Ulam',
   meal: { almusal: 'Almusal', tanghalian: 'Tanghalian', merienda: 'Merienda', hapunan: 'Hapunan' } satisfies Record<Meal, string>,
   mealEmpty: { almusal: 'Ano ang almusal?', tanghalian: 'Ano ang tanghalian?', merienda: 'May merienda ba?', hapunan: 'Ano kaya mamaya?' } satisfies Record<Meal, string>,
+
+  fillMeal: (name: string, meal: string) => `Ilagay ang ${name} sa ${meal.toLowerCase()}`,
+  mealsFull: 'May laman na ang lahat ng ulam',
 
   drinks: 'Tubig at kape',
   tubig: 'Tubig',
@@ -74,5 +84,12 @@ export const t = {
   stickerTray: 'Pumili ng sticker',
   addSticker: (name: string) => `Idagdag ang ${name}`,
   stickerOnPage: (name: string) => `Sticker: ${name}`,
+  stickerRemoved: (name: string) => `Tinanggal ang ${name}`,
+  removeSticker: (name: string) => `Tanggalin ang ${name}`,
+  undo: 'Ibalik',
+  stickerActions: {
+    up: 'Itaas', down: 'Ibaba', left: 'Pakaliwa', right: 'Pakanan',
+    bigger: 'Palakihin', smaller: 'Paliitin', turnRight: 'Iikot pakanan', turnLeft: 'Iikot pakaliwa',
+  },
   stickerAdded: (name: string) => `Naidagdag ang ${name}`,
 };

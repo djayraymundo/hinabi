@@ -46,3 +46,24 @@ export function moveToNextDay(day: Day, next: Day, id: string, swapWithId?: stri
     { ...next, big3: next.big3.map((i) => (i.id === swapWithId ? item : i)) },
   ];
 }
+
+/** Edits the item with `id`, or adds a new one when there is still room. */
+export function saveBig3(day: Day, item: Big3Item): Day {
+  if (day.big3.some((i) => i.id === item.id)) return { ...day, big3: day.big3.map((i) => (i.id === item.id ? item : i)) };
+  return day.big3.length < BIG3_MAX ? { ...day, big3: [...day.big3, item] } : day;
+}
+
+/** One plan per hour. Empty text clears the hour. */
+export function saveBlock(day: Day, hour: number, text: string): Day {
+  if (day.blocks.some((b) => b.hour === hour)) {
+    return { ...day, blocks: text ? day.blocks.map((b) => (b.hour === hour ? { hour, text } : b)) : day.blocks.filter((b) => b.hour !== hour) };
+  }
+  return text ? { ...day, blocks: [...day.blocks, { hour, text }] } : day;
+}
+
+export const MEALS: Meal[] = ['almusal', 'tanghalian', 'merienda', 'hapunan'];
+
+export const nextEmptyMeal = (meals: Day['meals']): Meal | undefined => MEALS.find((meal) => !meals[meal]);
+
+/** One above every sticker on the day. */
+export const topZ = (stickers: Sticker[]): number => Math.max(-1, ...stickers.map((s) => s.zIndex)) + 1;

@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,7 +16,7 @@ export function BottomSheet({ title, visible, onClose, closeLabel = t.close, chi
   const reducedMotion = useReducedMotion();
   return (
     <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} onRequestClose={onClose} animationType={reducedMotion ? 'none' : 'fade'}>
-      <View style={styles.fill}>
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         {/* Hidden from screen readers: the labelled button below does the same thing. */}
         <Pressable style={styles.backdrop} onPress={onClose} accessible={false} importantForAccessibility="no" />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]} accessibilityViewIsModal>
@@ -28,9 +28,9 @@ export function BottomSheet({ title, visible, onClose, closeLabel = t.close, chi
               <AppText variant="control">{closeLabel}</AppText>
             </Pressable>
           </View>
-          <ScrollView style={styles.body}>{children}</ScrollView>
+          <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">{children}</ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -38,7 +38,7 @@ export function BottomSheet({ title, visible, onClose, closeLabel = t.close, chi
 const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
-  sheet: { maxHeight: '80%', backgroundColor: colors.straw, paddingHorizontal: spacing.ml, paddingTop: spacing.sm, borderTopWidth: 1, borderColor: colors.line },
+  sheet: { maxHeight: '80%', flexShrink: 1, backgroundColor: colors.straw, paddingHorizontal: spacing.ml, paddingTop: spacing.sm, borderTopWidth: 1, borderColor: colors.line },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   title: { flex: 1 },
   close: { minHeight: TAP, minWidth: TAP, justifyContent: 'center', alignItems: 'flex-end' },
