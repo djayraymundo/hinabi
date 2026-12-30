@@ -66,6 +66,7 @@ Today is the home screen.
 * **Week** is a planner spread: the whole week on one screen, 2 columns by 4 rows, Lunes to Linggo left to right, then down. The 8th box is "Buod ng linggo": unpaid bills due and unfinished Big 3 that week.
   * Each box shows the full day name and date, Sahod, Petsa de Peligro, and holiday labels, then Big 3, time blocks, and bills. Only whole lines that fit are shown, with "+2 pa" beside the date for the rest.
   * Today has a border and the label "Ngayon". Petsa de Peligro days have a gentle highlight.
+  * The date range uses "-": "Enero 11 - 17, 2027", "Marso 29 - Abril 4, 2027", "Disyembre 28, 2026 - Enero 3, 2027". Screen readers say "hanggang".
   * Swipe up for next week and down for the previous week. Arrow buttons beside the date range do the same, with a "Ngayon" button when away from this week. Today still swipes left and right.
   * Week is read-only. Big 3 items show small done and not-done marks that cannot be tapped. Tapping anywhere in a day box opens that day in Today, where items are marked done.
   * Each item takes one compact line at 15pt text, so all 3 Big 3 items fit on a normal phone. Screen readers hear every item in the box, including hidden ones, and whether each Big 3 is done.

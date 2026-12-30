@@ -34,7 +34,7 @@ export function WeekScreen() {
 
   const goTo = (next: PlannerDate) => {
     setPicked(next === thisWeek ? null : next);
-    AccessibilityInfo.announceForAccessibility(t.weekRange(next));
+    AccessibilityInfo.announceForAccessibility(t.weekRangeSpoken(next));
   };
   const step = (weeks: number) => goTo(addDays(monday, weeks * 7));
 
@@ -70,7 +70,7 @@ export function WeekScreen() {
           <>
             <View style={[styles.header, grid ? styles.oneRow : styles.wrap]}>
               {/* Large text gives the range its own line above the buttons. */}
-              <AppText variant="bodyBold" accessibilityRole="header" numberOfLines={grid ? 2 : undefined} adjustsFontSizeToFit={grid} minimumFontScale={0.7} style={[styles.range, grid ? styles.fill : styles.wide]}>
+              <AppText variant="bodyBold" accessibilityRole="header" accessibilityLabel={t.weekRangeSpoken(monday)} numberOfLines={grid ? 2 : undefined} adjustsFontSizeToFit={grid} minimumFontScale={0.7} style={[styles.range, grid ? styles.fill : styles.wide]}>
                 {t.weekRange(monday)}
               </AppText>
               {monday !== thisWeek && (

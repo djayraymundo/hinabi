@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { addDays } from '../domain/dates.ts';
-import { dayName, fullDate, monthDay, monthName, weekRange } from './dates.ts';
+import { dayName, fullDate, monthDay, monthName, weekRange, weekRangeSpoken } from './dates.ts';
 
 test('day and month names are always in full', () => {
   assert.equal(dayName('2027-01-13'), 'Miyerkules');
@@ -18,7 +18,9 @@ test('day and month names are always in full', () => {
 });
 
 test('a week range names the month and year again only when they change', () => {
-  assert.equal(weekRange('2027-01-11'), 'Enero 11 hanggang 17, 2027');
-  assert.equal(weekRange('2027-04-26'), 'Abril 26 hanggang Mayo 2, 2027');
-  assert.equal(weekRange('2026-12-28'), 'Disyembre 28, 2026 hanggang Enero 3, 2027');
+  assert.equal(weekRange('2027-01-11'), 'Enero 11 - 17, 2027');
+  assert.equal(weekRange('2027-03-29'), 'Marso 29 - Abril 4, 2027');
+  assert.equal(weekRange('2026-12-28'), 'Disyembre 28, 2026 - Enero 3, 2027');
+  assert.equal(weekRangeSpoken('2027-01-11'), 'Enero 11 hanggang 17, 2027');
+  assert.equal(weekRangeSpoken('2026-12-28'), 'Disyembre 28, 2026 hanggang Enero 3, 2027');
 });
