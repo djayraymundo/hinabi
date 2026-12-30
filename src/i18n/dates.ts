@@ -1,4 +1,4 @@
-import { toLocalDate, type PlannerDate } from '../domain/dates.ts';
+import { addDays, toLocalDate, type PlannerDate } from '../domain/dates.ts';
 
 // Always written in full. Never abbreviate these.
 const DAYS = ['Linggo', 'Lunes', 'Martes', 'Miyerkules', 'Huwebes', 'Biyernes', 'Sabado'];
@@ -18,3 +18,11 @@ export const monthDay = (date: PlannerDate) => `${MONTHS[toLocalDate(date).getMo
 
 /** "Enero 13, 2027" */
 export const fullDate = (date: PlannerDate) => `${monthDay(date)}, ${toLocalDate(date).getFullYear()}`;
+
+/** "Enero 11 hanggang 17, 2027". Names the month and year twice only when they change. */
+export function weekRange(monday: PlannerDate): string {
+  const sunday = addDays(monday, 6);
+  if (monday.slice(0, 4) !== sunday.slice(0, 4)) return `${fullDate(monday)} hanggang ${fullDate(sunday)}`;
+  if (monday.slice(0, 7) !== sunday.slice(0, 7)) return `${monthDay(monday)} hanggang ${fullDate(sunday)}`;
+  return `${monthDay(monday)} hanggang ${toLocalDate(sunday).getDate()}, ${monday.slice(0, 4)}`;
+}

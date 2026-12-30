@@ -59,6 +59,21 @@ export const editBill = (bill: Bill, { monthly, ...draft }: BillDraft, period: P
   lastPeriod: monthly ? null : (bill.lastPeriod ?? period),
 });
 
+const dueIn = (bill: Bill, period: Period): BillDue => ({
+  billId: bill.id, period, name: bill.name, amountCentavos: bill.amountCentavos, dueDate: dueDateIn(period, bill.dueDay),
+});
+
+/** Bills due on one date, paid or not. A paid one shows as it was when paid. */
+export function billsDueOn(bills: Bill[], payments: Payment[], date: PlannerDate): (BillDue & { paid: boolean })[] {
+  const period = periodOf(date);
+  return bills.flatMap((bill) => {
+    const payment = payments.find((p) => p.billId === bill.id && p.period === period);
+    if (!payment && (period < bill.firstPeriod || (bill.lastPeriod !== null && period > bill.lastPeriod))) return [];
+    const due = payment ?? dueIn(bill, period);
+    return due.dueDate === date ? [{ ...due, paid: payment !== undefined }] : [];
+  });
+}
+
 /**
  * Everything unpaid and due before `before`, earliest first, so overdue bills lead.
  * A bill with nothing due by then shows its next unpaid month instead.
@@ -70,10 +85,10 @@ export function unpaidBills(bills: Bill[], payments: Payment[], before: PlannerD
       const due: BillDue[] = [];
       for (let period = bill.firstPeriod; bill.lastPeriod === null || period <= bill.lastPeriod; period = nextPeriod(period)) {
         if (paid.has(`${bill.id} ${period}`)) continue;
-        const dueDate = dueDateIn(period, bill.dueDay);
-        if (dueDate >= before && due.length > 0) break;
-        due.push({ billId: bill.id, period, name: bill.name, amountCentavos: bill.amountCentavos, dueDate });
-        if (dueDate >= before) break;
+        const next = dueIn(bill, period);
+        if (next.dueDate >= before && due.length > 0) break;
+        due.push(next);
+        if (next.dueDate >= before) break;
       }
       return due;
     })

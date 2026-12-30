@@ -14,6 +14,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PlannerDataProvider } from '@/data/planner-data';
 import { BillsProvider } from '@/features/bills/use-bills';
 import { ProfileProvider, useSavedProfile } from '@/features/settings/use-profile';
+import { DaysProvider } from '@/features/today/use-days';
 import { OpenFailed } from '@/features/welcome/open-failed';
 import { PlannerCover } from '@/features/welcome/planner-cover';
 import { t } from '@/i18n';
@@ -51,20 +52,22 @@ export default function RootLayout() {
       <ProfileProvider saved={saved}>
         <PlannerDataProvider>
           <BillsProvider>
-            <PlannerCover>
-              <Stack
-                screenOptions={{
-                  headerStyle: { backgroundColor: colors.straw },
-                  headerTintColor: colors.talong,
-                  headerTitleStyle: { fontFamily: fonts.handBold },
-                  headerShadowVisible: false,
-                  contentStyle: { backgroundColor: colors.straw },
-                }}
-              >
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="settings" options={{ title: t.settings }} />
-              </Stack>
-            </PlannerCover>
+            <DaysProvider>
+              <PlannerCover>
+                <Stack
+                  screenOptions={{
+                    headerStyle: { backgroundColor: colors.straw },
+                    headerTintColor: colors.talong,
+                    headerTitleStyle: { fontFamily: fonts.handBold },
+                    headerShadowVisible: false,
+                    contentStyle: { backgroundColor: colors.straw },
+                  }}
+                >
+                  <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                  <Stack.Screen name="settings" options={{ title: t.settings }} />
+                </Stack>
+              </PlannerCover>
+            </DaysProvider>
           </BillsProvider>
         </PlannerDataProvider>
       </ProfileProvider>

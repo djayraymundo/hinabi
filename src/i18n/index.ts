@@ -1,10 +1,11 @@
-import type { BillSummary } from '@/domain/bills';
+import type { BillDue, BillSummary } from '@/domain/bills';
 import type { PlannerDate } from '@/domain/dates';
 import type { Meal } from '@/domain/day';
+import type { Holiday } from '@/domain/holidays';
 import { formatPeso } from '@/domain/money';
 
 import app from '../../app.json';
-import { dayName, fullDate, monthDay, monthName } from './dates';
+import { dayName, fullDate, monthDay, monthName, weekRange } from './dates';
 
 export const t = {
   tabs: { today: 'Today', week: 'Week', month: 'Month', lists: 'Lists' },
@@ -24,6 +25,7 @@ export const t = {
 
   dayName,
   fullDate,
+  monthDay,
   monthName,
   /** For screen readers: "Miyerkules, Enero 13, 2027" */
   date: (date: PlannerDate) => `${dayName(date)}, ${fullDate(date)}`,
@@ -33,6 +35,18 @@ export const t = {
   previousDay: 'Nakaraang araw',
   now: 'Ngayon',
   nowLabel: 'Bumalik sa araw na ito',
+
+  weekRange,
+  nextWeek: 'Susunod na linggo',
+  previousWeek: 'Nakaraang linggo',
+  thisWeek: 'Bumalik sa linggong ito',
+  openDay: 'Buksan sa Today',
+  weekEmpty: 'Wala pang plano sa linggong ito. Pumili ng araw para magsimula.',
+  paydayMark: { sahod: 'Sahod', peligro: 'Petsa de Peligro' },
+  holiday: ({ name, type }: Holiday) => (type === 'special_working' ? `${name} (may pasok)` : name),
+  moreBlocks: (n: number) => `at ${n} pang plano`,
+  weekBill: ({ name, amountCentavos, paid }: BillDue & { paid: boolean }, past: boolean) =>
+    `${paid ? 'Bayad na' : 'Bayaran'}: ${name}${amountCentavos === null ? '' : `, ${formatPeso(amountCentavos)}`}${past && !paid ? ' (lampas na sa petsa)' : ''}`,
 
   payday: (nights: number) => (nights === 0 ? 'Sahod na ngayon.' : `${nights} tulog na lang, sahod na.`),
   bills: ({ billCount, totalCentavos, withoutAmount }: BillSummary) => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { nextPayday, togglePayday } from './payday.ts';
+import { nextPayday, paydayMark, togglePayday } from './payday.ts';
 
 test('the next payday, including today', () => {
   assert.equal(nextPayday('2027-01-13', [15, 30]), '2027-01-15');
@@ -37,6 +37,17 @@ test('tentative holidays never move a payday', () => {
   const eid = { date: '2027-03-10', name: 'Sample', type: 'regular', source: '', isTentative: true } as const;
   assert.equal(nextPayday('2027-03-01', [10], true, [eid]), '2027-03-10');
   assert.equal(nextPayday('2027-03-01', [10], true, [{ ...eid, isTentative: false }]), '2027-03-09');
+});
+
+test('Petsa de Peligro is the 3 days before the adjusted payday', () => {
+  const marks = (days: number[], move: boolean, ...dates: string[]) => dates.map((d) => paydayMark(d, days, move));
+  // January 30, 2027 is a Saturday, so payday is the 29th.
+  assert.deepEqual(marks([15, 30], true, '2027-01-25', '2027-01-26', '2027-01-28', '2027-01-29', '2027-01-30'), [null, 'peligro', 'peligro', 'sahod', null]);
+  // Across the year.
+  assert.deepEqual(marks([1], false, '2026-12-28', '2026-12-29', '2026-12-31', '2027-01-01', '2027-01-02'), [null, 'peligro', 'peligro', 'sahod', null]);
+  // Short February.
+  assert.deepEqual(marks([30], false, '2027-02-24', '2027-02-25', '2027-02-28', '2027-03-01'), [null, 'peligro', 'sahod', null]);
+  assert.deepEqual(marks([], true, '2027-01-15'), [null]);
 });
 
 test('picking one or two days', () => {

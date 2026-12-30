@@ -1,4 +1,4 @@
-import { addDays, fromLocalDate, toLocalDate, type PlannerDate } from './dates.ts';
+import { addDays, daysBetween, fromLocalDate, toLocalDate, type PlannerDate } from './dates.ts';
 import { HOLIDAYS, type Holiday } from './holidays.ts';
 
 /** One or two days of the month. Empty means not set. */
@@ -24,6 +24,17 @@ export function nextPayday(from: PlannerDate, days: PaydayDays, moveEarlier = tr
     }),
   );
   return paydays.filter((date) => date >= from).sort()[0] ?? null;
+}
+
+/** Petsa de Peligro: how many days before the payday it starts. */
+const PELIGRO_DAYS = 3;
+
+/** Whether `date` is a payday, or in Petsa de Peligro just before one. */
+export function paydayMark(date: PlannerDate, days: PaydayDays, moveEarlier = true): 'sahod' | 'peligro' | null {
+  const next = nextPayday(date, days, moveEarlier);
+  if (next === null) return null;
+  if (next === date) return 'sahod';
+  return daysBetween(date, next) <= PELIGRO_DAYS ? 'peligro' : null;
 }
 
 /** Adds or removes a day. A third pick replaces the oldest one. */

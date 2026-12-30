@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { billsBeforePayday, dueDateIn, editBill, newBill, nextPeriod, recentlyPaid, unpaidBills, type Bill, type Payment } from './bills.ts';
+import { billsBeforePayday, billsDueOn, dueDateIn, editBill, newBill, nextPeriod, recentlyPaid, unpaidBills, type Bill, type Payment } from './bills.ts';
 
 const bill = (change: Partial<Bill> = {}): Bill => ({ id: 'a', name: 'Kuryente', amountCentavos: 100_000, dueDay: 10, firstPeriod: '2027-01', lastPeriod: null, ...change });
 const pay = (b: Bill, period: string, paidOn: string): Payment => ({ billId: b.id, period, name: b.name, amountCentavos: b.amountCentavos, dueDate: dueDateIn(period, b.dueDay), paidOn });
@@ -21,6 +21,22 @@ test('a new bill starts at its next due date', () => {
   assert.equal(newBill('x', draft, '2027-12-14').firstPeriod, '2028-01');
   assert.equal(newBill('x', { ...draft, dueDay: 31 }, '2027-02-28').firstPeriod, '2027-02');
   assert.equal(newBill('x', { ...draft, monthly: false }, '2027-01-14').lastPeriod, '2027-02');
+});
+
+test('bills due on one date, paid or not', () => {
+  const b = bill({ dueDay: 31, lastPeriod: '2027-03' });
+  const on = (date: string, payments: Payment[] = [], bills = [b]) => billsDueOn(bills, payments, date).map((d) => [d.name, d.amountCentavos, d.paid]);
+  assert.deepEqual(on('2027-01-31'), [['Kuryente', 100_000, false]]);
+  assert.deepEqual(on('2027-02-28'), [['Kuryente', 100_000, false]]);
+  assert.deepEqual(on('2027-02-27'), []);
+  assert.deepEqual(on('2026-12-31'), []); // before it started
+  assert.deepEqual(on('2027-04-30'), []); // after it ended
+  // Later edits never change a month that was already paid.
+  const paid = [pay(b, '2027-01', '2027-01-20')];
+  const edited = [{ ...b, name: 'Meralco', amountCentavos: 1, dueDay: 5 }];
+  assert.deepEqual(on('2027-01-31', paid, edited), [['Kuryente', 100_000, true]]);
+  assert.deepEqual(on('2027-01-05', paid, edited), []);
+  assert.deepEqual(on('2027-02-05', paid, edited), [['Meralco', 1, false]]);
 });
 
 test('each month is paid by itself', () => {

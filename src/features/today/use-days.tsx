@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react';
+import { createContext, use, useCallback, useReducer, useState, type PropsWithChildren } from 'react';
 
 import { loadDay, saveDays, type Days } from '@/data/days';
 import type { Db } from '@/data/db';
@@ -9,6 +9,8 @@ import { moveToNextDay, saveBig3, saveBlock, topZ, type Big3Item, type Day, type
 import { nextPayday } from '@/domain/payday';
 import { useBills } from '@/features/bills/use-bills';
 import { useProfile } from '@/features/settings/use-profile';
+
+import { useToday } from './use-today';
 
 /** Changes and saves one or more dates together. Returns false if nothing was changed or it could not be saved. */
 export type EditDays = (dates: PlannerDate[], change: (...days: Day[]) => Day[] | null) => boolean;
@@ -34,12 +36,28 @@ function openDays(db: Db, onChange: () => void) {
   return { dayOf, edit };
 }
 
-/** Every date's saved entries. */
-export function useDays() {
+/** Every date's saved entries, and the date open in Today. Shared, so a change in one tab shows in the others. */
+function useDaysState() {
   const db = useDb();
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   const [days] = useState(() => openDays(db, refresh));
-  return days;
+  const today = useToday();
+  // null follows today, so the sheet moves on by itself after midnight.
+  const [picked, setPicked] = useState<PlannerDate | null>(null);
+  const openDay = useCallback((date: PlannerDate) => setPicked(date === today ? null : date), [today]);
+  return { ...days, today, date: picked ?? today, openDay };
+}
+
+const DaysContext = createContext<ReturnType<typeof useDaysState> | null>(null);
+
+export function DaysProvider({ children }: PropsWithChildren) {
+  return <DaysContext value={useDaysState()}>{children}</DaysContext>;
+}
+
+export function useDays() {
+  const value = use(DaysContext);
+  if (!value) throw new Error('useDays needs DaysProvider');
+  return value;
 }
 
 /** Null until a payday is set. Uses the same bills as the Bayarin list. */
