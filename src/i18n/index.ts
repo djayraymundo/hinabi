@@ -1,14 +1,9 @@
-import { toLocalDate, type PlannerDate } from '@/domain/dates';
+import type { PlannerDate } from '@/domain/dates';
 import type { Meal } from '@/domain/day';
 import { formatPeso } from '@/domain/money';
 
 import app from '../../app.json';
-
-const DAYS = ['Lin', 'Lun', 'Mar', 'Miy', 'Huw', 'Biy', 'Sab'];
-const MONTHS = [
-  'Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo',
-  'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre',
-];
+import { dayName, fullDate } from './dates';
 
 export type BillSummary = {
   billCount: number;
@@ -28,11 +23,10 @@ export const t = {
   notBuilt: (name: string) => `Ginagawa pa ang ${name}. Susunod na ito.`,
   sampleNote: 'Sample data lang ito. Mawawala ang mga pagbabago kapag isinara ang app.',
 
-  /** "Miy, Enero 13" */
-  date: (date: PlannerDate) => {
-    const d = toLocalDate(date);
-    return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
-  },
+  dayName,
+  fullDate,
+  /** For screen readers: "Miyerkules, Enero 13, 2027" */
+  date: (date: PlannerDate) => `${dayName(date)}, ${fullDate(date)}`,
   pickDate: 'Pumili ng petsa',
   pickDateConfirm: 'Piliin',
   nextDay: 'Susunod na araw',
@@ -71,7 +65,7 @@ export const t = {
   skip: 'Laktawan muna',
   movePayday: 'Agahan ang sahod kapag weekend o holiday',
   repeatWelcome: 'Ulitin ang welcome',
-  repeatWelcomeNote: 'Pansamantala, para sa testing. Mabubura ang pangalan at araw ng sahod.',
+  repeatWelcomeNote: 'Pansamantala, para sa testing. Mabubura ang naka-save na pangalan at setting ng sahod.',
 
   big3: 'Big 3',
   big3Empty: 'Wala pang plano. Simulan natin sa isa.',

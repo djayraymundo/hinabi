@@ -11,7 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { ProfileProvider } from '@/features/settings/use-profile';
+import { ProfileProvider, useSavedProfile } from '@/features/settings/use-profile';
 import { PlannerCover } from '@/features/welcome/planner-cover';
 import { t } from '@/i18n';
 import { colors, fonts } from '@/theme';
@@ -27,8 +27,9 @@ export default function RootLayout() {
     ShantellSans_500Medium,
     ShantellSans_700Bold,
   });
+  const saved = useSavedProfile();
   // If a font fails, open anyway with the system font.
-  const ready = loaded || error !== null;
+  const ready = (loaded || error !== null) && saved !== null;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -39,7 +40,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="dark" />
-      <ProfileProvider>
+      <ProfileProvider saved={saved}>
         <PlannerCover>
           <Stack
             screenOptions={{

@@ -1,23 +1,35 @@
-import { createContext, use, useState, type PropsWithChildren } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
-import type { PaydayDays } from '@/domain/payday';
+import { firstUse, parseProfile, type Profile } from '@/domain/profile';
 
-const firstUse = {
-  welcomed: false,
-  name: '',
-  payday: [] as PaydayDays,
-  /** Paydays on a weekend or holiday move to the working day before. */
-  movePayday: true,
-};
-type Profile = typeof firstUse;
+const KEY = 'profile';
+// If the phone cannot write, the app still works. The welcome just shows again next time.
+const ignore = () => {};
+
+/** Null while loading, so nothing shows before the answers are known. */
+export function useSavedProfile() {
+  const [saved, setSaved] = useState<Profile | null>(null);
+  useEffect(() => {
+    AsyncStorage.getItem(KEY).then(parseProfile, () => firstUse).then(setSaved);
+  }, []);
+  return saved;
+}
 
 const ProfileContext = createContext<{ profile: Profile; save: (change: Partial<Profile>) => void; reset: () => void } | null>(null);
 
-/** In memory only, so every fresh launch counts as the first use until storage is built. */
-export function ProfileProvider({ children }: PropsWithChildren) {
-  const [profile, setProfile] = useState(firstUse);
-  const save = (change: Partial<Profile>) => setProfile((p) => ({ ...p, ...change }));
-  return <ProfileContext value={{ profile, save, reset: () => setProfile(firstUse) }}>{children}</ProfileContext>;
+export function ProfileProvider({ saved, children }: PropsWithChildren<{ saved: Profile }>) {
+  const [profile, setProfile] = useState(saved);
+  const save = (change: Partial<Profile>) => {
+    const next = { ...profile, ...change };
+    setProfile(next);
+    AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(ignore);
+  };
+  const reset = () => {
+    setProfile(firstUse);
+    AsyncStorage.removeItem(KEY).catch(ignore);
+  };
+  return <ProfileContext value={{ profile, save, reset }}>{children}</ProfileContext>;
 }
 
 export function useProfile() {

@@ -55,7 +55,6 @@ export function SettingsScreen() {
           <AppText variant="control" style={styles.link}>{t.repeatWelcome}</AppText>
         </Pressable>
         <AppText variant="note">{t.repeatWelcomeNote}</AppText>
-        <AppText variant="note" style={styles.heading}>{t.sampleNote}</AppText>
       </ScrollView>
       {editingName && (
         <EntrySheet

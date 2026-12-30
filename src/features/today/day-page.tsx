@@ -100,9 +100,10 @@ export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, s
             onPress={onPickDate}
             style={({ pressed }) => [styles.date, pressed && styles.pressed]}
           >
-            <AppText variant="date" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.dateText, width < 380 && styles.dateSmall]}>
-              {t.date(date)}
-            </AppText>
+            <View style={styles.dateText}>
+              <AppText variant="date" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t.dayName(date)}</AppText>
+              <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t.fullDate(date)}</AppText>
+            </View>
             <Icon name="down" size={20} />
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={t.settings} onPress={() => router.push('/settings')} style={({ pressed }) => [styles.settings, pressed && styles.pressed]}>
@@ -165,8 +166,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingTop: spacing.xs },
   date: { flex: 1, minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   dateText: { flexShrink: 1 },
-  // Longest date, such as "Miy, Setyembre 30", still fits a 360dp phone.
-  dateSmall: { fontSize: 24 },
   settings: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center', marginRight: -spacing.ms },
   payday: { minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   heading: { marginTop: spacing.lg, marginBottom: spacing.sm },

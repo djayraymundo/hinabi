@@ -50,7 +50,8 @@ Today is the home screen.
 * **Welcome, first use only:** (1) the cover, "Habiin natin ang araw mo.", and "Simulan"; (2) an optional name; (3) payday: 15 at 30, 5 at 20, Iba pa (one or two days of the month), or "Laktawan muna". It ends with the cover opening to Today. Screens 2 and 3 have a back button.
 * **Settings** edits the name and payday.
 * **No payday set:** Today shows "Ilagay ang araw ng sahod" instead of the payday summary. Tapping it opens Settings.
-* **UI/UX phase:** name and payday stay in memory, so every fresh launch shows the welcome. "Ulitin ang welcome" in Settings is temporary. Remove it before release.
+* **Saved with AsyncStorage:** only welcome completed, name, payday choice, and the weekend and holiday switch. Load them before showing anything. If they are missing or broken, show the welcome.
+* "Ulitin ang welcome" in Settings clears those saved values. It is temporary. Remove it before release.
 
 ### Today
 
@@ -186,7 +187,8 @@ Plans are dyed strips woven into the page. `design/directions.html` is the visua
 * **Paper:** pandan straw with a fine woven emboss
 * **Cover:** stepped diamond banig weave with a plain name plate
 * **Today header:** one woven band at the top. Do not add more patterns to this screen.
-* **Date:** one line, in the format "Miy, Enero 13"
+* **Date:** the full day name large, with the full date smaller below it: "Miyerkules", then "Enero 13, 2027". Both lines open the date picker.
+* **Day and month names:** never abbreviate them in Tagalog anywhere in the app. Always write Lunes to Linggo and Enero to Disyembre in full.
 * **Payday summary:** two lines at most. Tapping it opens Bayarin.
 * **Big 3:** solid dyed strips with woven ends. This is the only section with solid strips.
 * **Time blocks:** straw background, thin colored woven edge, dark text
@@ -215,7 +217,7 @@ Never joke about a user's lack of money, debt, or missed payments.
 ### Current phase: UI/UX first
 
 * Build screens with typed sample data from `src/mocks/`. Label it clearly as sample data.
-* Do not build SQLite, reminders, or backup yet.
+* Do not build SQLite, reminders, or backup yet. Planner entries, bills, and stickers stay in memory.
 * Screens receive data through hooks so real data can replace the mocks later.
 * The visual direction is Banig (Section 8). Update the Banig preview in `design/directions.html` and get my approval before setting up Expo.
 * Order: project setup, theme and core components, Today, the sticker prototype, Lists, Week, Month, then Settings. The sticker prototype now comes before the Lists screen, and it still needs a test on a real Android phone.
