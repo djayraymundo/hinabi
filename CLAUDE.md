@@ -42,6 +42,12 @@ Do not copy its artwork, covers, stickers, icons, copy, or exact screen layouts.
 
 Four tabs: `Today`, `Week`, `Month`, `Lists`. Settings opens from the header.
 
+**One rule for the whole app:** up and down changes the date. Left and right changes the tab.
+
+* Swiping left or right moves between the tabs in tab bar order. The page follows the finger, and the tab bar still works.
+* Tab swipes and day changes are off while a sticker is selected or a sheet is open.
+* Tab swipes must never interfere with sticker dragging, vertical scrolling, or the Week swipe.
+
 Today is the home screen.
 
 ### Cover and welcome
@@ -59,6 +65,9 @@ Today is the home screen.
 * **Time Blocks:** hourly slots with manual entry.
 * **Ulam:** quick text plus chips for almusal, tanghalian, merienda, and hapunan.
 * **Tubig and Kape:** tap counters with undo.
+* **Changing the day:** Today scrolls normally. Pulling up past the bottom opens the next day, and pulling down past the top opens the previous day. Small arrow buttons beside the date do the same. A new day opens at its top.
+  * A pull counts only if it starts with the page resting at that edge and passes a clear distance. A fast scroll that reaches the edge never changes the day.
+  * While pulling, show "Hilahin pa para sa bukas" or "Hilahin pa para sa kahapon", then "Bitawan". Use the day name when not on today.
 * **Sticker layer:** add, drag, pinch-resize, rotate, reorder, and delete.
 
 ### Week and Month
@@ -67,7 +76,7 @@ Today is the home screen.
   * Each box shows the full day name and date, Sahod, Petsa de Peligro, and holiday labels, then Big 3, time blocks, and bills. Only whole lines that fit are shown, with "+2 pa" beside the date for the rest.
   * Today has a border and the label "Ngayon". Petsa de Peligro days have a gentle highlight.
   * The date range uses "-": "Enero 11 - 17, 2027", "Marso 29 - Abril 4, 2027", "Disyembre 28, 2026 - Enero 3, 2027". Screen readers say "hanggang".
-  * Swipe up for next week and down for the previous week. Arrow buttons beside the date range do the same, with a "Ngayon" button when away from this week. Today still swipes left and right.
+  * Swipe up for next week and down for the previous week. Arrow buttons beside the date range do the same, with a "Ngayon" button when away from this week.
   * Week is read-only. Big 3 items show small done and not-done marks that cannot be tapped. Tapping anywhere in a day box opens that day in Today, where items are marked done.
   * Each item takes one compact line at 15pt text, so all 3 Big 3 items fit on a normal phone. Screen readers hear every item in the box, including hidden ones, and whether each Big 3 is done.
   * When larger system text makes the boxes too small, Week becomes a scrollable one-column list that changes weeks with the arrows only.

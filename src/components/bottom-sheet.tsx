@@ -7,6 +7,7 @@ import { t } from '@/i18n';
 import { colors, spacing, TAP } from '@/theme';
 
 import { AppText } from './app-text';
+import { useHoldSwipes } from './swipe-lock';
 
 type Props = PropsWithChildren<{ title: string; visible: boolean; onClose: () => void; closeLabel?: string }>;
 
@@ -14,6 +15,7 @@ type Props = PropsWithChildren<{ title: string; visible: boolean; onClose: () =>
 export function BottomSheet({ title, visible, onClose, closeLabel = t.close, children }: Props) {
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
+  useHoldSwipes(visible);
   return (
     <Modal transparent statusBarTranslucent navigationBarTranslucent visible={visible} onRequestClose={onClose} animationType={reducedMotion ? 'none' : 'fade'}>
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>

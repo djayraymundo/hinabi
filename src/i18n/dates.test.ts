@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { addDays } from '../domain/dates.ts';
-import { dayName, fullDate, monthDay, monthName, weekRange, weekRangeSpoken } from './dates.ts';
+import { dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates.ts';
 
 test('day and month names are always in full', () => {
   assert.equal(dayName('2027-01-13'), 'Miyerkules');
@@ -23,4 +23,11 @@ test('a week range names the month and year again only when they change', () => 
   assert.equal(weekRange('2026-12-28'), 'Disyembre 28, 2026 - Enero 3, 2027');
   assert.equal(weekRangeSpoken('2027-01-11'), 'Enero 11 hanggang 17, 2027');
   assert.equal(weekRangeSpoken('2026-12-28'), 'Disyembre 28, 2026 hanggang Enero 3, 2027');
+});
+
+test('the pull hint says bukas and kahapon only from today', () => {
+  assert.equal(pullMore('2027-01-13', 1, '2027-01-13'), 'Hilahin pa para sa bukas');
+  assert.equal(pullMore('2027-01-13', -1, '2027-01-13'), 'Hilahin pa para sa kahapon');
+  assert.equal(pullMore('2026-12-31', 1, '2027-01-01'), 'Hilahin pa para sa Biyernes');
+  assert.equal(pullMore('2027-01-13', -1, '2027-01-01'), 'Hilahin pa para sa Martes');
 });

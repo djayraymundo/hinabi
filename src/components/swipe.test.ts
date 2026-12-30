@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { settleSpring, turnPage } from './swipe.ts';
+import { PULL_AT, pullStage, settleSpring, turnPage } from './swipe.ts';
 
 test('released swipes turn the page or settle back', () => {
   assert.equal(turnPage(-150, 0, 390), 1);
@@ -21,4 +21,18 @@ test('slow releases settle softly, flicks stay snappy, and neither bounces', () 
     const { mass, stiffness, damping } = settleSpring(v);
     assert.ok(Math.abs(damping - 2 * Math.sqrt(stiffness * mass)) < 1e-9);
   }
+});
+
+test('a pull changes the day only from the edge it started at, and only past the threshold', () => {
+  assert.equal(pullStage(-PULL_AT, false, true), 2);
+  assert.equal(pullStage(PULL_AT, true, false), -2);
+  assert.equal(pullStage(-PULL_AT + 1, false, true), 1);
+  assert.equal(pullStage(PULL_AT - 1, true, false), -1);
+  assert.equal(pullStage(-5, false, true), 0);
+  // A scroll that only reaches the edge, or a pull back into the page.
+  assert.equal(pullStage(-900, false, false), 0);
+  assert.equal(pullStage(-900, true, false), 0);
+  assert.equal(pullStage(900, false, true), 0);
+  // A day too short to scroll rests at both edges.
+  assert.deepEqual([pullStage(-PULL_AT, true, true), pullStage(PULL_AT, true, true)], [2, -2]);
 });

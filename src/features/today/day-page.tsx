@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { memo, useImperativeHandle, useRef, type ComponentRef, type Ref } from 'react';
-import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { memo, useImperativeHandle, useRef, type Ref } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 
 import { AppText } from '@/components/app-text';
-import { Icon } from '@/components/icon';
+import { Icon, type IconName } from '@/components/icon';
 import { BAND_HEIGHT, WovenBand } from '@/components/woven';
 import { addDays, type PlannerDate } from '@/domain/dates';
 import type { Day, Sticker } from '@/domain/day';
@@ -15,6 +15,7 @@ import { t } from '@/i18n';
 import { colors, spacing, TAP } from '@/theme';
 
 import { Big3 } from './big3';
+import { DayScroll, type DayScrollRef } from './day-scroll';
 import { DrinkCounter } from './drink-counter';
 import { Hours, HOURS } from './hours';
 import { Meals } from './meals';
@@ -25,6 +26,7 @@ export type DayPageHandle = { addSticker: (art: string) => void };
 type Props = {
   ref?: Ref<DayPageHandle>;
   date: PlannerDate;
+  today: PlannerDate;
   day: Day;
   nextDay: Day;
   width: number;
@@ -36,19 +38,23 @@ type Props = {
   onRemoveSticker: (date: PlannerDate, sticker: Sticker) => void;
 };
 
-/** One day's sheet. Memoized, so the pages waiting on each side do not re-render with every tap. */
-export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, selectedSticker, edit, onGoTo, onPickDate, onSelectSticker, onRemoveSticker }: Props) {
+/** One day's sheet. Memoized, so notices and sheets on the screen do not re-render it. */
+export const DayPage = memo(function DayPage({ ref, date, today, day, nextDay, width, selectedSticker, edit, onGoTo, onPickDate, onSelectSticker, onRemoveSticker }: Props) {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
   const payday = usePayday(date);
   const actions = dayActions(date, edit);
 
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const view = useRef({ scrollY: 0, height: 0, hoursTop: 0, slots: [] as { top: number; height: number }[] });
+  const scroll = useRef<DayScrollRef>(null);
+  const scrollPosition = useSharedValue(0);
+  const viewHeight = useSharedValue(0);
+  const view = useRef({ hoursTop: 0, slots: [] as { top: number; height: number }[] });
   const pageHeight = width * PAGE_ASPECT;
 
   const addSticker = (art: string) => {
-    const { scrollY, height, hoursTop, slots } = view.current;
+    const { hoursTop, slots } = view.current;
+    const scrollY = scrollPosition.get();
+    const height = viewHeight.get();
     const slotsOnPage = slots.map(({ top, height: h }, i) => ({
       top: top + hoursTop,
       height: h,
@@ -73,15 +79,16 @@ export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, s
   };
 
   return (
-    <ScrollView
+    <DayScroll
       ref={scroll}
+      date={date}
+      today={today}
+      scrollY={scrollPosition}
+      height={viewHeight}
       scrollEnabled={selectedSticker === null}
-      onLayout={(e) => { view.current.height = e.nativeEvent.layout.height; }}
-      onScroll={(e) => { view.current.scrollY = e.nativeEvent.contentOffset.y; }}
-      scrollEventThrottle={100}
-      showsVerticalScrollIndicator={false}
       // The sheet is never shorter than the sticker page, so every sticker stays reachable.
-      contentContainerStyle={{ minHeight: pageHeight }}
+      minHeight={pageHeight}
+      onGoTo={onGoTo}
     >
       <WovenBand />
       <View style={styles.sheet}>
@@ -90,23 +97,15 @@ export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, s
             accessibilityRole="button"
             accessibilityLabel={t.date(date)}
             accessibilityHint={t.pickDate}
-            accessibilityActions={[{ name: 'next', label: t.nextDay }, { name: 'previous', label: t.previousDay }]}
-            onAccessibilityAction={(e) => {
-              if (e.nativeEvent.actionName === 'next') onGoTo(addDays(date, 1));
-              if (e.nativeEvent.actionName === 'previous') onGoTo(addDays(date, -1));
-            }}
             onPress={onPickDate}
             style={({ pressed }) => [styles.date, pressed && styles.pressed]}
           >
-            <View style={styles.dateText}>
-              <AppText variant="date" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t.dayName(date)}</AppText>
-              <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t.fullDate(date)}</AppText>
-            </View>
-            <Icon name="down" size={20} />
+            <AppText variant="date" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t.dayName(date)}</AppText>
+            <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t.fullDate(date)}</AppText>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={t.settings} onPress={() => router.push('/settings')} style={({ pressed }) => [styles.settings, pressed && styles.pressed]}>
-            <Icon name="settings" />
-          </Pressable>
+          <HeaderButton icon="up" label={t.previousDay} disabled={selectedSticker !== null} onPress={() => onGoTo(addDays(date, -1))} />
+          <HeaderButton icon="down" label={t.nextDay} disabled={selectedSticker !== null} onPress={() => onGoTo(addDays(date, 1))} />
+          <HeaderButton icon="settings" label={t.settings} onPress={() => router.push('/settings')} />
         </View>
 
         <Pressable accessibilityRole="button" accessibilityHint={payday ? t.openBills : undefined} onPress={() => router.navigate(payday ? { pathname: '/lists', params: { list: 'bayarin' } } : '/settings')} style={({ pressed }) => [styles.payday, pressed && styles.pressed]}>
@@ -147,9 +146,17 @@ export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, s
         onPlace={actions.placeSticker}
         onRemove={removeSticker}
       />
-    </ScrollView>
+    </DayScroll>
   );
 });
+
+function HeaderButton({ icon, label, disabled, onPress }: { icon: IconName; label: string; disabled?: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}>
+      <Icon name={icon} />
+    </Pressable>
+  );
+}
 
 function Heading({ children, style }: { children: string; style?: object }) {
   return <AppText variant="heading" accessibilityRole="header" style={[styles.heading, style]}>{children}</AppText>;
@@ -159,10 +166,9 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   // Room at the end for the floating sticker button, so it never hides the last controls.
   sheet: { paddingHorizontal: spacing.ml, paddingBottom: 96 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingTop: spacing.xs },
-  date: { flex: 1, minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  dateText: { flexShrink: 1 },
-  settings: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center', marginRight: -spacing.ms },
+  header: { flexDirection: 'row', alignItems: 'center', paddingTop: spacing.xs, marginRight: -spacing.ms },
+  date: { flex: 1, minHeight: TAP, justifyContent: 'center' },
+  headerButton: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
   payday: { minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   heading: { marginTop: spacing.lg, marginBottom: spacing.sm },
   firstHeading: { marginTop: spacing.ms },

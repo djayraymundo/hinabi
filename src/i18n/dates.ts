@@ -27,5 +27,12 @@ export function weekRange(monday: PlannerDate): string {
   return `${monthDay(monday)} - ${toLocalDate(sunday).getDate()}, ${monday.slice(0, 4)}`;
 }
 
+/** Shown while pulling to the day after (`by` above 0) or before `date`. */
+export function pullMore(date: PlannerDate, by: number, today: PlannerDate): string {
+  const next = by > 0;
+  const day = date === today ? (next ? 'bukas' : 'kahapon') : dayName(addDays(date, next ? 1 : -1));
+  return `Hilahin pa para sa ${day}`;
+}
+
 /** For screen readers: "Enero 11 hanggang 17, 2027" */
 export const weekRangeSpoken = (monday: PlannerDate) => weekRange(monday).replace(' - ', ' hanggang ');

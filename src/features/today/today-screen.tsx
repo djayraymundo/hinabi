@@ -1,12 +1,13 @@
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FloatingButton } from '@/components/floating-button';
 import { NoticeBar, UNDO_MS } from '@/components/notice-bar';
-import { SwipePager } from '@/components/swipe-pager';
+import { useHoldSwipes } from '@/components/swipe-lock';
 import { StrawPaper } from '@/components/woven';
-import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
+import { addDays, type PlannerDate } from '@/domain/dates';
 import type { Sticker } from '@/domain/day';
 import { stickerArt } from '@/features/stickers/art';
 import { StickerTray } from '@/features/stickers/sticker-tray';
@@ -22,8 +23,6 @@ export function TodayScreen() {
   const { width } = useWindowDimensions();
 
   const { today, date, dayOf, edit, openDay } = useDays();
-  // Page positions stay tied to the date the app opened, even if midnight passes.
-  const [openedOn] = useState(today);
 
   const [open, setOpen] = useState<'stickers' | 'date' | null>(null);
   const close = () => setOpen(null);
@@ -33,6 +32,9 @@ export function TodayScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Looked up on the open day, so a selection can never outlive its sticker.
   const selected = dayOf(date).stickers.some((s) => s.id === selectedId) ? selectedId : null;
+  useHoldSwipes(selected !== null);
+  // Leaving the tab puts the sticker down, so it cannot hold swipes on the other tabs.
+  useFocusEffect(useCallback(() => () => setSelectedId(null), []));
 
   const [removed, setRemoved] = useState<{ date: PlannerDate; sticker: Sticker } | null>(null);
   const onRemoveSticker = useCallback((from: PlannerDate, sticker: Sticker) => {
@@ -54,33 +56,27 @@ export function TodayScreen() {
     },
     [openDay],
   );
-  const step = (days: number) => goTo(addDays(date, days));
 
   return (
     // The top inset covers the status bar and the camera cutout, so the band always starts below both.
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <StrawPaper />
-      <SwipePager index={daysBetween(openedOn, date)} enabled={selected === null} onTurn={step}>
-        {(offset) => {
-          const d = addDays(date, offset);
-          const current = offset === 0;
-          return (
-            <DayPage
-              ref={current ? page : undefined}
-              date={d}
-              day={dayOf(d)}
-              nextDay={dayOf(addDays(d, 1))}
-              width={width}
-              selectedSticker={current ? selected : null}
-              edit={edit}
-              onGoTo={goTo}
-              onPickDate={openPicker}
-              onSelectSticker={setSelectedId}
-              onRemoveSticker={onRemoveSticker}
-            />
-          );
-        }}
-      </SwipePager>
+      {/* The key opens each day at its top. */}
+      <DayPage
+        key={date}
+        ref={page}
+        date={date}
+        today={today}
+        day={dayOf(date)}
+        nextDay={dayOf(addDays(date, 1))}
+        width={width}
+        selectedSticker={selected}
+        edit={edit}
+        onGoTo={goTo}
+        onPickDate={openPicker}
+        onSelectSticker={setSelectedId}
+        onRemoveSticker={onRemoveSticker}
+      />
 
       {/* Out of the way while a sticker is being placed. */}
       {!selected && date !== today && <FloatingButton icon="today" text={t.now} hint={t.nowLabel} side="left" onPress={() => goTo(today)} />}

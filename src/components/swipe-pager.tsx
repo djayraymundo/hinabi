@@ -1,28 +1,26 @@
 import { useEffect, useRef, type PropsWithChildren, type ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { settleSpring, turnPage } from './swipe';
 
-type Props = {
+type PagerOptions = {
   /** The open page's fixed place in one long row, so nothing jumps when the page changes mid-swipe. */
   index: number;
+  /** Page height when vertical, otherwise page width. */
+  size: number;
+  vertical?: boolean;
+  /** Set when the row runs from page 0 to this one. Without it the row never ends. */
+  last?: number;
   enabled?: boolean;
-  /** Set to turn pages of this height up and down, instead of sideways. */
-  height?: number;
   /** 1 is the next page, -1 the previous. */
   onTurn: (by: number) => void;
-  /** Draws the open page (0) and the one on each side (-1 and 1). */
-  children: (offset: number) => ReactNode;
 };
 
-/** Full-width pages that turn with a swipe, sideways unless `height` is set. */
-export function SwipePager({ index, enabled = true, height, onTurn, children }: Props) {
-  const { width } = useWindowDimensions();
-  const vertical = height !== undefined;
-  const size = height ?? width;
+/** Pages in one row that follow the finger. Place each with a `PageSlot`. */
+export function usePager({ index, size, vertical = false, last, enabled = true, onTurn }: PagerOptions) {
   const row = useSharedValue(-index * size);
   const settled = useRef({ index, size });
   useEffect(() => {
@@ -34,6 +32,10 @@ export function SwipePager({ index, enabled = true, height, onTurn, children }: 
     else if (from.size !== size || from.index !== index) row.set(next);
   }, [index, size, row]);
 
+  // Only the pages on each side are ready.
+  const before = last !== undefined && index === 0 ? 0 : index - 1;
+  const after = index === last ? index : index + 1;
+
   const grabbedAt = useSharedValue(0);
   const swipe = usePanGesture({
     enabled,
@@ -42,6 +44,8 @@ export function SwipePager({ index, enabled = true, height, onTurn, children }: 
     activeOffsetX: vertical ? undefined : [-10, 10],
     failOffsetY: vertical ? undefined : [-5, 5],
     activeOffsetY: vertical ? [-10, 10] : undefined,
+    // The other way round, a sideways swipe is left to the tabs.
+    failOffsetX: vertical ? [-10, 10] : undefined,
     onActivate: (e) => {
       // Picks the row up where it is, even while it is still settling.
       cancelAnimation(row);
@@ -49,8 +53,7 @@ export function SwipePager({ index, enabled = true, height, onTurn, children }: 
     },
     onUpdate: (e) => {
       const at = grabbedAt.get() + (vertical ? e.translationY : e.translationX);
-      // Only the pages on each side are ready.
-      row.set(Math.min((1 - index) * size, Math.max((-1 - index) * size, at)));
+      row.set(Math.min(-before * size, Math.max(-after * size, at)));
     },
     onDeactivate: (e) => {
       const velocity = vertical ? e.velocityY : e.velocityX;
@@ -59,12 +62,25 @@ export function SwipePager({ index, enabled = true, height, onTurn, children }: 
       if (turn !== 0) scheduleOnRN(onTurn, turn);
     },
   });
+  return { row, swipe };
+}
 
+type Props = {
+  index: number;
+  height: number;
+  onTurn: (by: number) => void;
+  /** Draws the open page (0) and the one on each side (-1 and 1). */
+  children: (offset: number) => ReactNode;
+};
+
+/** Endless pages that turn with a swipe up or down. */
+export function SwipePager({ index, height, onTurn, children }: Props) {
+  const { row, swipe } = usePager({ index, size: height, vertical: true, onTurn });
   return (
     <GestureDetector gesture={swipe}>
       <View style={styles.fill} collapsable={false}>
         {[-1, 0, 1].map((offset) => (
-          <PageSlot key={index + offset} row={row} at={(index + offset) * size} vertical={vertical} current={offset === 0}>
+          <PageSlot key={index + offset} row={row} at={(index + offset) * height} vertical current={offset === 0}>
             {children(offset)}
           </PageSlot>
         ))}
@@ -73,10 +89,10 @@ export function SwipePager({ index, enabled = true, height, onTurn, children }: 
   );
 }
 
-type SlotProps = PropsWithChildren<{ row: SharedValue<number>; at: number; vertical: boolean; current: boolean }>;
+type SlotProps = PropsWithChildren<{ row: SharedValue<number>; at: number; vertical?: boolean; current: boolean }>;
 
 /** Moves each page by itself, so touches always land inside its bounds. */
-function PageSlot({ row, at, vertical, current, children }: SlotProps) {
+export function PageSlot({ row, at, vertical = false, current, children }: SlotProps) {
   const style = useAnimatedStyle(() => ({ transform: [vertical ? { translateY: row.get() + at } : { translateX: row.get() + at }] }));
   return (
     <Animated.View

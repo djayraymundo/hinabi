@@ -6,7 +6,7 @@ import { formatPeso } from '@/domain/money';
 import type { DueBill } from '@/domain/week';
 
 import app from '../../app.json';
-import { dayName, fullDate, monthDay, monthName, weekRange, weekRangeSpoken } from './dates';
+import { dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates';
 
 export const t = {
   tabs: { today: 'Today', week: 'Week', month: 'Month', lists: 'Lists' },
@@ -34,6 +34,8 @@ export const t = {
   pickDateConfirm: 'Piliin',
   nextDay: 'Susunod na araw',
   previousDay: 'Nakaraang araw',
+  pullMore,
+  pullRelease: 'Bitawan',
   now: 'Ngayon',
   nowLabel: 'Bumalik sa araw na ito',
 

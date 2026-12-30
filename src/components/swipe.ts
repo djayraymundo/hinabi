@@ -23,3 +23,19 @@ export function settleSpring(velocityX: number) {
   // At mass 4 this damping is exactly critical. A flick gets Reanimated's default, 900 and 120.
   return { mass: 4, stiffness: 4 * pull * pull, damping: 8 * pull, velocity: velocityX, overshootClamping: true };
 }
+
+/** How far a pull past the edge must travel to change the day. Distance only, so speed never counts. */
+export const PULL_AT = 140;
+const PULL_SHOWS_AT = 16;
+
+/**
+ * Where a pull past the end of a page stands. Positive is the next day, negative the previous.
+ * 0 is no pull, 1 is still short, and 2 changes the day on release.
+ */
+export function pullStage(dy: number, fromTop: boolean, fromBottom: boolean): -2 | -1 | 0 | 1 | 2 {
+  'worklet';
+  if (Math.abs(dy) < PULL_SHOWS_AT) return 0;
+  const far = Math.abs(dy) >= PULL_AT;
+  if (dy < 0) return !fromBottom ? 0 : far ? 2 : 1;
+  return !fromTop ? 0 : far ? -2 : -1;
+}
