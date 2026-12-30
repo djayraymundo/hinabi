@@ -27,12 +27,12 @@ export function TodayScreen() {
   const { width } = useWindowDimensions();
 
   const today = useToday();
-  // Page positions and sample days stay tied to the date the app opened, even if midnight passes.
+  // Page positions stay tied to the date the app opened, even if midnight passes.
   const [openedOn] = useState(today);
   // null follows today, so the sheet moves on by itself after midnight.
   const [picked, setPicked] = useState<PlannerDate | null>(null);
   const date = picked ?? today;
-  const { dayOf, edit } = useDays(openedOn);
+  const { dayOf, edit } = useDays();
 
   const [open, setOpen] = useState<'stickers' | 'date' | null>(null);
   const close = () => setOpen(null);
@@ -149,8 +149,7 @@ export function TodayScreen() {
         <NoticeBar
           text={t.stickerRemoved(stickerArt[removed.sticker.art].name)}
           onUndo={() => {
-            dayActions(removed.date, edit).restoreSticker(removed.sticker);
-            setRemoved(null);
+            if (dayActions(removed.date, edit).restoreSticker(removed.sticker)) setRemoved(null);
           }}
           style={styles.undo}
         />

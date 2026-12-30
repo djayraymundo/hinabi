@@ -15,8 +15,8 @@ type Props = {
   items: Big3Item[];
   tomorrow: Big3Item[];
   onToggle: (id: string) => void;
-  onMove: (id: string, swapWithId?: string) => void;
-  onSave: (text: string, item?: Big3Item) => void;
+  onMove: (id: string, swapWithId?: string) => boolean;
+  onSave: (text: string, item?: Big3Item) => boolean;
   onRemove: (id: string) => void;
 };
 
@@ -26,7 +26,7 @@ export function Big3({ items, tomorrow, onToggle, onMove, onSave, onRemove }: Pr
   const [movingId, setMovingId] = useState<string | null>(null);
 
   const move = (id: string, swapWithId?: string) => {
-    onMove(id, swapWithId);
+    if (!onMove(id, swapWithId)) return;
     setMovingId(null);
     AccessibilityInfo.announceForAccessibility(t.movedToTomorrow);
   };

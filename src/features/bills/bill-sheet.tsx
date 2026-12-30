@@ -14,7 +14,8 @@ type Props = {
   today: PlannerDate;
   /** The bill and the month that was tapped. Leave out for a new bill. */
   editing?: { bill: Bill; period: Period };
-  onSave: (draft: BillDraft) => void;
+  /** Returns false if it could not be saved, which keeps the sheet open. */
+  onSave: (draft: BillDraft) => boolean;
   onDelete: () => void;
   onClose: () => void;
 };
@@ -32,8 +33,7 @@ export function BillSheet({ today, editing, onSave, onDelete, onClose }: Props) 
   const ready = name.trim() !== '' && dueDay !== null && amountCentavos !== undefined;
   const save = () => {
     if (dueDay === null || amountCentavos === undefined) return;
-    onSave({ name: name.trim(), dueDay, amountCentavos, monthly });
-    onClose();
+    if (onSave({ name: name.trim(), dueDay, amountCentavos, monthly })) onClose();
   };
 
   return (

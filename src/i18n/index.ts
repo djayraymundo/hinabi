@@ -15,7 +15,12 @@ export const t = {
   remove: 'Burahin',
   edit: (text: string) => `I-edit: ${text}`,
   notBuilt: (name: string) => `Ginagawa pa ang ${name}. Susunod na ito.`,
-  sampleNote: 'Sample data lang ito. Mawawala ang mga pagbabago kapag isinara ang app.',
+
+  openFailed: 'Hindi mabuksan ang planner',
+  openFailedBody: 'Walang binura sa mga naka-save mo. Subukan ulit, o isara at buksan muli ang app.',
+  tryAgain: 'Subukan ulit',
+  saveFailed: 'Hindi na-save',
+  saveFailedBody: 'Hindi na-save ang huling pagbabago. Ligtas pa ang mga dati mong naka-save. Tingnan kung may bakanteng storage ang phone, tapos subukan ulit.',
 
   dayName,
   fullDate,
@@ -103,7 +108,7 @@ export const t = {
   skip: 'Laktawan muna',
   movePayday: 'Agahan ang sahod kapag weekend o holiday',
   repeatWelcome: 'Ulitin ang welcome',
-  repeatWelcomeNote: 'Pansamantala, para sa testing. Mabubura ang naka-save na pangalan at setting ng sahod.',
+  repeatWelcomeNote: 'Pansamantala, para sa testing. Mabubura ang naka-save na pangalan at setting ng sahod. Hindi mabubura ang laman ng planner.',
 
   big3: 'Big 3',
   big3Empty: 'Wala pang plano. Simulan natin sa isa.',
@@ -126,6 +131,7 @@ export const t = {
   meal: { almusal: 'Almusal', tanghalian: 'Tanghalian', merienda: 'Merienda', hapunan: 'Hapunan' } satisfies Record<Meal, string>,
   mealEmpty: { almusal: 'Ano ang almusal?', tanghalian: 'Ano ang tanghalian?', merienda: 'May merienda ba?', hapunan: 'Ano kaya mamaya?' } satisfies Record<Meal, string>,
 
+  mealChips: ['Sinigang', 'Tortang talong', 'Adobo'],
   fillMeal: (name: string, meal: string) => `Ilagay ang ${name} sa ${meal.toLowerCase()}`,
   mealsFull: 'May laman na ang lahat ng ulam',
 

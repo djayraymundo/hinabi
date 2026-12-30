@@ -13,7 +13,7 @@ export const HOURS = Array.from({ length: 15 }, (_, i) => i + 7); // 7 AM to 9 P
 type Props = {
   blocks: TimeBlock[];
   /** Empty text clears the hour. */
-  onSave: (hour: number, text: string) => void;
+  onSave: (hour: number, text: string) => boolean;
   onSlotLayout: (index: number, layout: { top: number; height: number }) => void;
 };
 
@@ -23,8 +23,7 @@ export function Hours({ blocks, onSave, onSlotLayout }: Props) {
   return (
     <View style={styles.list}>
       {HOURS.map((hour, row) => {
-        const index = blocks.findIndex((b) => b.hour === hour);
-        const text = blocks[index]?.text;
+        const text = blocks.find((b) => b.hour === hour)?.text;
         return (
           <Pressable
             key={hour}
@@ -37,7 +36,7 @@ export function Hours({ blocks, onSave, onSlotLayout }: Props) {
             <AppText variant="control" style={[styles.time, { width: 52 * fontScale }]}>{t.hour(hour)}</AppText>
             {text ? (
               <View style={styles.block}>
-                <WovenEdge width={10} cell={5} color={dyes[index % dyes.length].solid} />
+                <WovenEdge width={10} cell={5} color={dyes[row % dyes.length].solid} />
                 <AppText variant="entry" style={styles.text}>{text}</AppText>
               </View>
             ) : (

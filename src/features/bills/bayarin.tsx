@@ -38,8 +38,7 @@ export function Bayarin({ notify }: { notify: Notify }) {
   const summary = payday && billsBeforePayday(bills, payments, payday);
 
   const markPaid = (due: BillDue) => {
-    pay(due, today);
-    notify(t.billPaid(due.name), () => unpay(due));
+    if (pay(due, today)) notify(t.billPaid(due.name), () => unpay(due));
   };
   const openBill = (due: BillDue) => {
     const bill = bills.find((b) => b.id === due.billId);
@@ -85,17 +84,14 @@ export function Bayarin({ notify }: { notify: Notify }) {
           {paid.map((due) => <BillRow key={`${due.billId} ${due.period}`} due={due} paid onToggle={() => unpay(due)} />)}
         </View>
       )}
-      <AppText variant="note" style={styles.heading}>{t.sampleNote}</AppText>
 
       {open && (
         <BillSheet
           today={today}
           editing={editing}
-          onSave={(draft) => (editing ? edit(editing.bill.id, draft, editing.period) : add(draft, today))}
+          onSave={(draft) => (editing ? edit(editing.bill, draft, editing.period) : add(draft, today))}
           onDelete={() => {
-            if (!editing) return;
-            remove(editing.bill.id);
-            notify(t.billRemoved(editing.bill.name), () => restore(editing.bill));
+            if (editing && remove(editing.bill.id)) notify(t.billRemoved(editing.bill.name), () => restore(editing.bill));
           }}
           onClose={() => setOpen(null)}
         />

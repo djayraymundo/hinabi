@@ -12,7 +12,6 @@ import { stickerArt } from '@/features/stickers/art';
 import { findLanding, stepAside } from '@/features/stickers/landing';
 import { PAGE_ASPECT, StickerLayer } from '@/features/stickers/sticker-layer';
 import { t } from '@/i18n';
-import { sampleMealChips } from '@/mocks/sample-days';
 import { colors, spacing, TAP } from '@/theme';
 
 import { Big3 } from './big3';
@@ -58,7 +57,7 @@ export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, s
     const others = day.stickers.map((s) => ({ x: s.xRatio * width, y: s.yRatio * pageHeight }));
     const landing = findLanding(slotsOnPage, others.map((o) => o.y), scrollY) ?? scrollY + height / 2;
     const { x, y } = stepAside({ x: (0.76 - (others.length % 3) * 0.04) * width, y: landing }, others, pageHeight);
-    actions.addSticker({ art, xRatio: x / width, yRatio: y / pageHeight });
+    if (!actions.addSticker({ art, xRatio: x / width, yRatio: y / pageHeight })) return;
     // Bring it into view, clear of the floating buttons.
     if (y < scrollY + 60 || y > scrollY + height - 130) scroll.current?.scrollTo({ y: Math.max(0, y - height / 2), animated: !reducedMotion });
     AccessibilityInfo.announceForAccessibility(t.stickerAdded(stickerArt[art].name));
@@ -70,8 +69,7 @@ export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, s
     onSelectSticker(id);
   };
   const removeSticker = (sticker: Sticker) => {
-    actions.removeSticker(sticker.id);
-    onRemoveSticker(date, sticker);
+    if (actions.removeSticker(sticker.id)) onRemoveSticker(date, sticker);
   };
 
   return (
@@ -135,13 +133,11 @@ export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, s
         </View>
 
         <Heading>{t.meals}</Heading>
-        <Meals meals={day.meals} suggestions={sampleMealChips} onSave={actions.saveMeal} />
+        <Meals meals={day.meals} onSave={actions.saveMeal} />
 
         <Heading>{t.drinks}</Heading>
         <DrinkCounter name={t.tubig} count={day.tubig} cells={8} color={colors.dahon} onChange={(n) => actions.addDrink('tubig', n)} />
         <DrinkCounter name={t.kape} count={day.kape} cells={3} color={colors.magenta} onChange={(n) => actions.addDrink('kape', n)} />
-
-        <AppText variant="note" style={styles.note}>{t.sampleNote}</AppText>
       </View>
       <StickerLayer
         stickers={day.stickers}
@@ -170,6 +166,5 @@ const styles = StyleSheet.create({
   payday: { minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   heading: { marginTop: spacing.lg, marginBottom: spacing.sm },
   firstHeading: { marginTop: spacing.ms },
-  note: { marginTop: spacing.lg },
   pressed: { opacity: 0.7 },
 });

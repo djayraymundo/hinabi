@@ -27,8 +27,7 @@ export function Palengke({ list: { items, add, edit, toggle, remove, restore }, 
   const nothingToCopy = bought.length === items.length;
 
   const submit = () => {
-    if (name.trim() !== '') {
-      add(name.trim(), quantity.trim());
+    if (name.trim() !== '' && add(name.trim(), quantity.trim())) {
       setName('');
       setQuantity('');
     }
@@ -39,8 +38,7 @@ export function Palengke({ list: { items, add, edit, toggle, remove, restore }, 
     notify(copied ? t.copied : t.copyFailed);
   };
   const clearBought = () => {
-    remove(bought);
-    notify(t.boughtCleared(bought.length), () => restore(bought));
+    if (remove(bought)) notify(t.boughtCleared(bought.length), () => restore(bought));
   };
 
   // "submit" keeps the keyboard open for the next item.
@@ -64,7 +62,7 @@ export function Palengke({ list: { items, add, edit, toggle, remove, restore }, 
               accessibilityRole="checkbox"
               accessibilityState={{ checked: item.checked }}
               accessibilityLabel={item.name}
-              onPress={() => toggle(item.id)}
+              onPress={() => toggle(item)}
               style={({ pressed }) => [styles.check, pressed && styles.dim]}
             >
               <CheckBox checked={item.checked} />
@@ -97,15 +95,13 @@ export function Palengke({ list: { items, add, edit, toggle, remove, restore }, 
             </Pressable>
           )}
         </View>
-        <AppText variant="note" style={styles.note}>{t.sampleNote}</AppText>
       </ScrollView>
       {editing && (
         <ItemSheet
           item={editing}
           onSave={edit}
           onDelete={() => {
-            remove([editing]);
-            notify(t.itemRemoved(editing.name), () => restore([editing]));
+            if (remove([editing])) notify(t.itemRemoved(editing.name), () => restore([editing]));
           }}
           onClose={() => setEditing(null)}
         />
@@ -114,15 +110,14 @@ export function Palengke({ list: { items, add, edit, toggle, remove, restore }, 
   );
 }
 
-type SheetProps = { item: PalengkeItem; onSave: (item: PalengkeItem) => void; onDelete: () => void; onClose: () => void };
+type SheetProps = { item: PalengkeItem; onSave: (item: PalengkeItem) => boolean; onDelete: () => void; onClose: () => void };
 
 /** Mount it only while open, so it always starts from the current item. */
 function ItemSheet({ item, onSave, onDelete, onClose }: SheetProps) {
   const [name, setName] = useState(item.name);
   const [quantity, setQuantity] = useState(item.quantity);
   const save = () => {
-    onSave({ ...item, name: name.trim(), quantity: quantity.trim() });
-    onClose();
+    if (onSave({ ...item, name: name.trim(), quantity: quantity.trim() })) onClose();
   };
   return (
     <BottomSheet title={t.editItem} visible onClose={onClose} closeLabel={t.cancel}>

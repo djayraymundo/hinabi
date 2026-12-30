@@ -7,16 +7,15 @@ import { MEALS, nextEmptyMeal, type Meal } from '@/domain/day';
 import { t } from '@/i18n';
 import { colors, spacing, TAP } from '@/theme';
 
-type Props = { meals: Record<Meal, string>; suggestions: string[]; onSave: (meal: Meal, text: string) => void };
+type Props = { meals: Record<Meal, string>; onSave: (meal: Meal, text: string) => boolean };
 
-export function Meals({ meals, suggestions, onSave }: Props) {
+export function Meals({ meals, onSave }: Props) {
   const { fontScale } = useWindowDimensions();
   const [editing, setEditing] = useState<Meal | null>(null);
   const next = nextEmptyMeal(meals);
 
   const fill = (name: string) => {
-    if (!next) return;
-    onSave(next, name);
+    if (!next || !onSave(next, name)) return;
     AccessibilityInfo.announceForAccessibility(`${t.meal[next]}, ${name}`);
   };
 
@@ -35,7 +34,7 @@ export function Meals({ meals, suggestions, onSave }: Props) {
         </Pressable>
       ))}
       <View style={styles.chips}>
-        {suggestions.map((name) => (
+        {t.mealChips.map((name) => (
           <Pressable
             key={name}
             accessibilityRole="button"

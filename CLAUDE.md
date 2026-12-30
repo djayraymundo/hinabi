@@ -51,7 +51,7 @@ Today is the home screen.
 * **Settings** edits the name and payday.
 * **No payday set:** Today shows "Ilagay ang araw ng sahod" instead of the payday summary. Tapping it opens Settings.
 * **Saved with AsyncStorage:** only welcome completed, name, payday choice, and the weekend and holiday switch. Load them before showing anything. If they are missing or broken, show the welcome.
-* "Ulitin ang welcome" in Settings clears those saved values. It is temporary. Remove it before release.
+* "Ulitin ang welcome" in Settings clears those saved values only. It never touches planner data. It is temporary. Remove it before release.
 
 ### Today
 
@@ -134,7 +134,6 @@ src/
   entitlements/   useEntitlements()
   theme/          colors, typography, spacing, paper textures
   i18n/           UI copy
-  mocks/          typed sample data, UI/UX phase only
 assets/           covers, stickers, fonts, holiday data
 ```
 
@@ -218,16 +217,17 @@ Never joke about a user's lack of money, debt, or missed payments.
 
 ### Current phase: UI/UX first
 
-* Build screens with typed sample data from `src/mocks/`. Label it clearly as sample data.
-* Do not build SQLite, reminders, or backup yet. Planner entries, bills, and stickers stay in memory.
-* Screens receive data through hooks so real data can replace the mocks later.
+* Permanent save is done, and now comes before Week and Month. Big 3, time blocks, ulam, Tubig and Kape, stickers, bills, payments, and Palengke items are in SQLite.
+* There is no sample data. New screens use the saved data through hooks and repositories, with a friendly empty state.
+* Every change is saved before the screen shows it. If the database fails to open or save, say so clearly. Never erase or reset data automatically.
+* Do not build reminders, backup, or cloud sync yet.
 * The visual direction is Banig (Section 8). Update the Banig preview in `design/directions.html` and get my approval before setting up Expo.
-* Order: project setup, theme and core components, Today, the sticker prototype, Lists, Week, Month, then Settings. The sticker prototype now comes before the Lists screen, and it still needs a test on a real Android phone.
+* Order: project setup, theme and core components, Today, the sticker prototype, Lists, permanent save, Week, Month, then Settings. The sticker prototype now comes before the Lists screen, and it still needs a test on a real Android phone.
 * Stop after each screen for my review.
 
 ### After I approve the UI
 
-Continue with the steps below. Skip UI work that is already done, connect real data, and remove the mocks. Finish and verify each step before starting the next.
+Continue with the steps below. Skip work that is already done, including SQLite and its migrations. Finish and verify each step before starting the next.
 
 1. Project setup, theme tokens, navigation shell, and SQLite migrations
 2. Sticker prototype tested on a real mid-range Android device
@@ -251,7 +251,7 @@ Continue with the steps below. Skip UI work that is already done, connect real d
 * Work on one build step at a time, in small and verifiable increments.
 * For work that touches several files, share a short plan before coding.
 * Ask before changing scope, the database schema, a core dependency, or a rule in this file.
-* Sample data is allowed only in the UI/UX phase. Never present it as finished functionality, and state clearly what is missing.
+* Do not add sample data to the app. State clearly what is missing or unfinished.
 * Preserve user data and offline behavior in every change.
 * Never commit secrets, signing keys, or `.env` files.
 
@@ -269,7 +269,7 @@ npx expo-doctor         # dependency and config check
 
 ### Definition of Done
 
-During the UI/UX phase, skip the data persistence and domain logic checks. All other checks apply.
+All checks apply, including data persistence.
 
 * Type check, lint, and tests pass.
 * The feature works in airplane mode, and its data survives an app restart.

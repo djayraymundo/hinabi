@@ -12,7 +12,8 @@ type Props = {
   /** Text already on the page. Empty means a new entry, so there is nothing to delete. */
   text: string;
   placeholder: string;
-  onSave: (text: string) => void;
+  /** Returning false means it could not be saved, which keeps the sheet and the text open. */
+  onSave: (text: string) => boolean | void;
   onDelete: () => void;
   onClose: () => void;
 };
@@ -22,7 +23,7 @@ export function EntrySheet({ title, text, placeholder, onSave, onDelete, onClose
   const [draft, setDraft] = useState(text);
   const ready = draft.trim() !== '';
   const save = () => {
-    if (ready) onSave(draft.trim());
+    if (ready && onSave(draft.trim()) === false) return;
     onClose();
   };
   return (

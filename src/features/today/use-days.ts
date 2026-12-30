@@ -1,33 +1,45 @@
-import { useCallback, useState } from 'react';
+import { useReducer, useState } from 'react';
 
+import { loadDay, saveDays, type Days } from '@/data/days';
+import type { Db } from '@/data/db';
+import { newId, trySave, useDb } from '@/data/planner-data';
 import { billsBeforePayday } from '@/domain/bills';
 import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
 import { moveToNextDay, saveBig3, saveBlock, topZ, type Big3Item, type Day, type Meal, type Sticker } from '@/domain/day';
 import { nextPayday } from '@/domain/payday';
 import { useBills } from '@/features/bills/use-bills';
 import { useProfile } from '@/features/settings/use-profile';
-import { newId } from '@/mocks/new-id';
-import { sampleDay } from '@/mocks/sample-days';
 
-type Days = Record<PlannerDate, Day>;
+/** Changes and saves one or more dates together. Returns false if nothing was changed or it could not be saved. */
+export type EditDays = (dates: PlannerDate[], change: (...days: Day[]) => Day[] | null) => boolean;
 
-/** Changes one or more dates together. Returning null changes nothing. */
-export type EditDays = (dates: PlannerDate[], change: (...days: Day[]) => Day[] | null) => void;
+/** Reads each date from the database once, then keeps it, so a swipe reads only the one new day. */
+function openDays(db: Db, onChange: () => void) {
+  const days: Days = {};
+  const dayOf = (date: PlannerDate) => (days[date] ??= loadDay(db, date));
+  const edit: EditDays = (dates, change) => {
+    let changed = false;
+    const saved = trySave(() => {
+      const before = dates.map(dayOf);
+      const after = change(...before);
+      if (!after) return;
+      const byDate = (list: Day[]): Days => Object.fromEntries(dates.map((d, i) => [d, list[i]]));
+      saveDays(db, byDate(before), byDate(after));
+      Object.assign(days, byDate(after));
+      changed = true;
+      onChange();
+    });
+    return saved && changed;
+  };
+  return { dayOf, edit };
+}
 
-/** Every date's entries. In memory only, over sample data tied to `openedOn`. */
-export function useDays(openedOn: PlannerDate) {
-  const [changed, setChanged] = useState<Days>({});
-  const read = useCallback((days: Days, date: PlannerDate) => days[date] ?? sampleDay(daysBetween(openedOn, date)), [openedOn]);
-
-  const edit: EditDays = useCallback(
-    (dates, change) =>
-      setChanged((days) => {
-        const next = change(...dates.map((d) => read(days, d)));
-        return next ? { ...days, ...Object.fromEntries(dates.map((d, i) => [d, next[i]])) } : days;
-      }),
-    [read],
-  );
-  return { dayOf: (date: PlannerDate) => read(changed, date), edit };
+/** Every date's saved entries. */
+export function useDays() {
+  const db = useDb();
+  const [, refresh] = useReducer((n: number) => n + 1, 0);
+  const [days] = useState(() => openDays(db, refresh));
+  return days;
 }
 
 /** Null until a payday is set. Uses the same bills as the Bayarin list. */
@@ -48,7 +60,7 @@ export function dayActions(date: PlannerDate, edit: EditDays) {
       edit([date, addDays(date, 1)], (day, next) => moveToNextDay(day, next, id, swapWithId)),
     saveBig3: (text: string, item?: Big3Item) => {
       const saved = item ? { ...item, text } : { id: newId(), text, done: false };
-      update((day) => saveBig3(day, saved));
+      return update((day) => saveBig3(day, saved));
     },
     removeBig3: (id: string) => update((day) => ({ ...day, big3: day.big3.filter((i) => i.id !== id) })),
     saveBlock: (hour: number, text: string) => update((day) => saveBlock(day, hour, text)),
@@ -57,7 +69,7 @@ export function dayActions(date: PlannerDate, edit: EditDays) {
       update((day) => ({ ...day, [drink]: Math.max(0, day[drink] + amount) })),
     addSticker: (sticker: Pick<Sticker, 'art' | 'xRatio' | 'yRatio'>) => {
       const id = newId();
-      update((day) => ({ ...day, stickers: [...day.stickers, { ...sticker, id, scale: 1, rotation: 0, zIndex: topZ(day.stickers) }] }));
+      return update((day) => ({ ...day, stickers: [...day.stickers, { ...sticker, id, scale: 1, rotation: 0, zIndex: topZ(day.stickers) }] }));
     },
     placeSticker: (id: string, change: Partial<Sticker>) =>
       update((day) => ({ ...day, stickers: day.stickers.map((s) => (s.id === id ? { ...s, ...change } : s)) })),

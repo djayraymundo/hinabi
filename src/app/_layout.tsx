@@ -5,19 +5,26 @@ import { ShantellSans_400Regular } from '@expo-google-fonts/shantell-sans/400Reg
 import { ShantellSans_500Medium } from '@expo-google-fonts/shantell-sans/500Medium';
 import { ShantellSans_700Bold } from '@expo-google-fonts/shantell-sans/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { PlannerDataProvider } from '@/data/planner-data';
 import { BillsProvider } from '@/features/bills/use-bills';
 import { ProfileProvider, useSavedProfile } from '@/features/settings/use-profile';
+import { OpenFailed } from '@/features/welcome/open-failed';
 import { PlannerCover } from '@/features/welcome/planner-cover';
 import { t } from '@/i18n';
 import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+/** Shown instead of a crash when the planner cannot be opened or read. Trying again changes no data. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <OpenFailed error={error} onRetry={retry} />;
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -42,22 +49,24 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="dark" />
       <ProfileProvider saved={saved}>
-        <BillsProvider>
-          <PlannerCover>
-            <Stack
-              screenOptions={{
-                headerStyle: { backgroundColor: colors.straw },
-                headerTintColor: colors.talong,
-                headerTitleStyle: { fontFamily: fonts.handBold },
-                headerShadowVisible: false,
-                contentStyle: { backgroundColor: colors.straw },
-              }}
-            >
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="settings" options={{ title: t.settings }} />
-            </Stack>
-          </PlannerCover>
-        </BillsProvider>
+        <PlannerDataProvider>
+          <BillsProvider>
+            <PlannerCover>
+              <Stack
+                screenOptions={{
+                  headerStyle: { backgroundColor: colors.straw },
+                  headerTintColor: colors.talong,
+                  headerTitleStyle: { fontFamily: fonts.handBold },
+                  headerShadowVisible: false,
+                  contentStyle: { backgroundColor: colors.straw },
+                }}
+              >
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="settings" options={{ title: t.settings }} />
+              </Stack>
+            </PlannerCover>
+          </BillsProvider>
+        </PlannerDataProvider>
       </ProfileProvider>
     </GestureHandlerRootView>
   );

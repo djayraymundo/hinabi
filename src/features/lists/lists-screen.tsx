@@ -16,8 +16,8 @@ import { colors, spacing, TAP } from '@/theme';
 const CONFIRM_MS = 3000;
 const LISTS = ['bayarin', 'palengke'] as const;
 
-/** Shows a short message, with an undo when there is something to undo. */
-export type Notify = (text: string, undo?: () => void) => void;
+/** Shows a short message, with an undo when there is something to undo. The undo returns false if it could not be saved. */
+export type Notify = (text: string, undo?: () => boolean) => void;
 
 export function ListsScreen() {
   const insets = useSafeAreaInsets();
@@ -26,7 +26,7 @@ export function ListsScreen() {
   const list = useLocalSearchParams<{ list?: string }>().list === 'palengke' ? 'palengke' : 'bayarin';
   const palengke = usePalengke();
 
-  const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; undo?: () => boolean } | null>(null);
   const notify: Notify = useCallback((text, undo) => {
     setNotice({ text, undo });
     AccessibilityInfo.announceForAccessibility(text);
@@ -64,7 +64,7 @@ export function ListsScreen() {
         })}
       </View>
       {list === 'bayarin' ? <Bayarin notify={notify} /> : <Palengke list={palengke} notify={notify} />}
-      {notice && <NoticeBar text={notice.text} onUndo={undo && (() => { undo(); setNotice(null); })} />}
+      {notice && <NoticeBar text={notice.text} onUndo={undo && (() => { if (undo()) setNotice(null); })} />}
     </View>
   );
 }
