@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { nextPayday, paydayMark, togglePayday } from './payday.ts';
+import { firstUse } from './profile.ts';
 
 test('the next payday, including today', () => {
   assert.equal(nextPayday('2027-01-13', [15, 30]), '2027-01-15');
@@ -39,8 +40,8 @@ test('tentative holidays never move a payday', () => {
   assert.equal(nextPayday('2027-03-01', [10], true, [{ ...eid, isTentative: false }]), '2027-03-09');
 });
 
-test('Petsa de Peligro is the 3 days before the adjusted payday', () => {
-  const marks = (days: number[], move: boolean, ...dates: string[]) => dates.map((d) => paydayMark(d, days, move));
+test('Petsa de Peligro is the 3 days before the adjusted payday by default', () => {
+  const marks = (days: number[], move: boolean, ...dates: string[]) => dates.map((d) => paydayMark(d, { ...firstUse, payday: days, movePayday: move }));
   // January 30, 2027 is a Saturday, so payday is the 29th.
   assert.deepEqual(marks([15, 30], true, '2027-01-25', '2027-01-26', '2027-01-28', '2027-01-29', '2027-01-30'), [null, 'peligro', 'peligro', 'sahod', null]);
   // Across the year.
@@ -48,6 +49,14 @@ test('Petsa de Peligro is the 3 days before the adjusted payday', () => {
   // Short February.
   assert.deepEqual(marks([30], false, '2027-02-24', '2027-02-25', '2027-02-28', '2027-03-01'), [null, 'peligro', 'sahod', null]);
   assert.deepEqual(marks([], true, '2027-01-15'), [null]);
+});
+
+test('Petsa de Peligro can last 1 to 7 days, or be turned off without losing Sahod', () => {
+  // Payday is Friday, January 15, 2027.
+  const marks = (change: object, ...dates: string[]) => dates.map((d) => paydayMark(d, { ...firstUse, payday: [15, 30], ...change }));
+  assert.deepEqual(marks({ peligroDays: 1 }, '2027-01-13', '2027-01-14', '2027-01-15'), [null, 'peligro', 'sahod']);
+  assert.deepEqual(marks({ peligroDays: 7 }, '2027-01-07', '2027-01-08', '2027-01-15'), [null, 'peligro', 'sahod']);
+  assert.deepEqual(marks({ showPeligro: false }, '2027-01-12', '2027-01-14', '2027-01-15'), [null, null, 'sahod']);
 });
 
 test('picking one or two days', () => {

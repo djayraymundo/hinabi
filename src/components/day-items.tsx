@@ -12,8 +12,8 @@ import { AppText } from './app-text';
 import { Icon } from './icon';
 
 /** Sahod or Petsa de Peligro, then holidays. */
-export function dayLabels(date: PlannerDate, { payday, movePayday }: Pick<Profile, 'payday' | 'movePayday'>) {
-  const mark = paydayMark(date, payday, movePayday);
+export function dayLabels(date: PlannerDate, profile: Profile) {
+  const mark = paydayMark(date, profile);
   return [
     ...(mark ? [{ text: t.paydayMark[mark], color: mark === 'sahod' ? colors.dahon : colors.talong }] : []),
     ...HOLIDAYS.filter((h) => h.date === date).map((h) => ({ text: t.holiday(h), color: colors.magenta })),

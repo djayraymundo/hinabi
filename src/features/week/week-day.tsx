@@ -30,7 +30,7 @@ export const WeekDay = memo(function WeekDay({ date, day, today, width, height, 
   const { fontScale } = useWindowDimensions();
   const { profile } = useProfile();
   const { bills, payments } = useBills();
-  const mark = paydayMark(date, profile.payday, profile.movePayday);
+  const mark = paydayMark(date, profile);
   const isToday = date === today;
   const labels = dayLabels(date, profile);
 

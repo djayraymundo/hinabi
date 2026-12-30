@@ -74,6 +74,10 @@ export function billsDueOn(bills: Bill[], payments: Payment[], date: PlannerDate
   });
 }
 
+/** How one date's bills stand: any still unpaid, all paid, or none due. */
+export const billsMark = (due: { paid: boolean }[]): 'unpaid' | 'paid' | null =>
+  due.length === 0 ? null : due.every((b) => b.paid) ? 'paid' : 'unpaid';
+
 /**
  * Everything unpaid and due before `before`, earliest first, so overdue bills lead.
  * A bill with nothing due by then shows its next unpaid month instead.

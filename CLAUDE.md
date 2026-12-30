@@ -54,9 +54,9 @@ Today is the home screen.
 
 * **Cover:** shown full screen on a fresh app launch, with a name plate: "Hinabi" and, if set, "Planner ni [name]". It swings open from the left to reveal Today in under 1 second, and a tap skips it. Never show it when returning from the background. With reduced motion, use a simple fade.
 * **Welcome, first use only:** (1) the cover, "Habiin natin ang araw mo.", and "Simulan"; (2) an optional name; (3) payday: 15 at 30, 5 at 20, Iba pa (one or two days of the month), or "Laktawan muna". It ends with the cover opening to Today. Screens 2 and 3 have a back button.
-* **Settings** edits the name and payday.
+* **Settings** edits the name, payday, and Petsa de Peligro.
 * **No payday set:** Today shows "Ilagay ang araw ng sahod" instead of the payday summary. Tapping it opens Settings.
-* **Saved with AsyncStorage:** only welcome completed, name, payday choice, and the weekend and holiday switch. Load them before showing anything. If they are missing or broken, show the welcome.
+* **Saved with AsyncStorage:** only welcome completed, name, payday choice, the weekend and holiday switch, the Petsa de Peligro switch and its number of days, and whether the Month legend is shown. Load them before showing anything. If one of the first four is missing or broken, show the welcome. The others fall back to their defaults: on, 3 days, and shown.
 * "Ulitin ang welcome" in Settings clears those saved values only. It never touches planner data. It is temporary. Remove it before release.
 
 ### Today
@@ -85,14 +85,14 @@ Today is the home screen.
   * When larger system text makes the boxes too small, Week becomes a scrollable one-column list that changes weeks with the arrows only.
 * **Month** is one month on one screen, Lunes to Linggo, with 4 to 6 rows. It is read-only.
   * Swipe up for the next month and down for the previous one. The header is the same as Week, with the full month and year.
-  * Small shapes show what a day has: circle for "May plano" (Big 3 or time blocks), square for "May bayarin", diamond for "Sahod", triangle for "Holiday". Petsa de Peligro has a gentle highlight with a dashed edge. A legend explains them and can be hidden.
+  * Small shapes show what a day has: circle for "May plano" (Big 3 or time blocks), filled square for "May babayaran" (something is still unpaid), outlined square for "Bayad na lahat" (every bill that day is paid), diamond for "Sahod", triangle for "Holiday". Petsa de Peligro has a gentle highlight with a dashed edge. A legend explains them. Hiding it is remembered, and a small link shows it again.
   * Tapping a date opens a small sheet with its full date, Big 3, time blocks, bills due, sahod, and holidays. The date stays visible above the sheet, and another date can be tapped while it is open. "Buksan ang araw" opens the date in Today.
 * Stickers are editable on the daily sheet only.
 
 ### Pinoy Context Engine
 
 * **Sahod:** `15/30`, `5/20`, or custom paydays.
-* **Petsa de Peligro:** a gentle highlight before the next payday.
+* **Petsa de Peligro:** a gentle highlight before the next payday. "Ipakita ang petsa de peligro" in Settings turns it off everywhere, including the legend and screen reader text. Sahod markers stay.
 * **Bayarin:** due day, optional amount, monthly recurrence, paid status, and local reminders.
 * **Bago Mag-Sahod:** total of unpaid bills due before the next payday. Show how many bills have no amount.
   * Bayarin wording, with the real next payday: "Itabi muna: ₱3,499", then "Para sa 2 bayarin bago ang sahod sa Enero 15". Groups: "Bayaran bago ang Enero 15" and "Sa sahod na".
@@ -180,7 +180,7 @@ assets/           covers, stickers, fonts, holiday data
 
 * If a payday does not exist in a month, use the last day of that month.
 * If a payday falls on a weekend or a regular or special non-working holiday, move it to the previous working day. Users can turn this off.
-* Petsa de Peligro is the 3 days before the next adjusted payday by default. Allow 1 to 7 days.
+* Petsa de Peligro is the 3 days before the next adjusted payday by default. Users can choose 1 to 7 days, or turn it off.
 * Use one function for adjusted paydays so all views always agree.
 
 ### Bills
@@ -210,7 +210,7 @@ Plans are dyed strips woven into the page. `design/directions.html` is the visua
 * **Cover:** stepped diamond banig weave with a plain name plate
 * **Today header:** one woven band at the top. Do not add more patterns to this screen.
 * **Date:** the full day name large, with the full date smaller below it: "Miyerkules", then "Enero 13, 2027". Both lines open the date picker.
-* **Day and month names:** never abbreviate them in Tagalog anywhere in the app. Always write Lunes to Linggo and Enero to Disyembre in full. The only exception is the Month column headers, L M M H B S L, which screen readers hear as full names.
+* **Day and month names:** never abbreviate them in Tagalog anywhere in the app. Always write Lunes to Linggo and Enero to Disyembre in full. The only exception is the Month column headers, which use the English letters M T W T F S S, starting on Monday. Screen readers hear the full Tagalog names.
 * **Payday summary:** two lines at most. Tapping it opens Bayarin.
 * **Big 3:** solid dyed strips with woven ends. This is the only section with solid strips.
 * **Time blocks:** straw background, thin colored woven edge, dark text

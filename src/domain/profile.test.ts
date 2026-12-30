@@ -3,12 +3,20 @@ import { test } from 'node:test';
 
 import { firstUse, parseProfile } from './profile.ts';
 
-const saved = { welcomed: true, name: 'Niña', payday: [15, 30], movePayday: false };
+const saved = { welcomed: true, name: 'Niña', payday: [15, 30], movePayday: false, showPeligro: false, peligroDays: 7, showLegend: false };
 
 test('a saved profile comes back the same', () => {
   assert.deepEqual(parseProfile(JSON.stringify(saved)), saved);
   const skipped = { ...saved, name: '', payday: [] };
   assert.deepEqual(parseProfile(JSON.stringify(skipped)), skipped);
+});
+
+test('a profile saved before the display settings keeps its answers and gets the defaults', () => {
+  const { showPeligro, peligroDays, showLegend, ...old } = saved;
+  const defaults = { showPeligro: true, peligroDays: 3, showLegend: true };
+  assert.deepEqual(parseProfile(JSON.stringify(old)), { ...old, ...defaults });
+  for (const days of [0, 8, 2.5, '3', null]) assert.equal(parseProfile(JSON.stringify({ ...saved, peligroDays: days })).peligroDays, 3);
+  assert.deepEqual(parseProfile(JSON.stringify({ ...saved, showPeligro: 'no', showLegend: 0 })), { ...saved, showPeligro: true, showLegend: true });
 });
 
 test('missing or broken data falls back to the welcome', () => {

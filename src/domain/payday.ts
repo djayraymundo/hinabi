@@ -1,5 +1,6 @@
 import { addDays, daysBetween, fromLocalDate, toLocalDate, type PlannerDate } from './dates.ts';
 import { HOLIDAYS, type Holiday } from './holidays.ts';
+import type { Profile } from './profile.ts';
 
 /** One or two days of the month. Empty means not set. */
 export type PaydayDays = number[];
@@ -26,15 +27,14 @@ export function nextPayday(from: PlannerDate, days: PaydayDays, moveEarlier = tr
   return paydays.filter((date) => date >= from).sort()[0] ?? null;
 }
 
-/** Petsa de Peligro: how many days before the payday it starts. */
-const PELIGRO_DAYS = 3;
+type MarkSettings = Pick<Profile, 'payday' | 'movePayday' | 'showPeligro' | 'peligroDays'>;
 
 /** Whether `date` is a payday, or in Petsa de Peligro just before one. */
-export function paydayMark(date: PlannerDate, days: PaydayDays, moveEarlier = true): 'sahod' | 'peligro' | null {
-  const next = nextPayday(date, days, moveEarlier);
+export function paydayMark(date: PlannerDate, { payday, movePayday, showPeligro, peligroDays }: MarkSettings): 'sahod' | 'peligro' | null {
+  const next = nextPayday(date, payday, movePayday);
   if (next === null) return null;
   if (next === date) return 'sahod';
-  return daysBetween(date, next) <= PELIGRO_DAYS ? 'peligro' : null;
+  return showPeligro && daysBetween(date, next) <= peligroDays ? 'peligro' : null;
 }
 
 /** Adds or removes a day. A third pick replaces the oldest one. */

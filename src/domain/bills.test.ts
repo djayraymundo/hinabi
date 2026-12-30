@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { billsBeforePayday, billsDueOn, dueDateIn, editBill, newBill, nextPeriod, recentlyPaid, unpaidBills, unpaidDueOn, type Bill, type Payment } from './bills.ts';
+import { billsBeforePayday, billsDueOn, billsMark, dueDateIn, editBill, newBill, nextPeriod, recentlyPaid, unpaidBills, unpaidDueOn, type Bill, type Payment } from './bills.ts';
 
 const bill = (change: Partial<Bill> = {}): Bill => ({ id: 'a', name: 'Kuryente', amountCentavos: 100_000, dueDay: 10, firstPeriod: '2027-01', lastPeriod: null, ...change });
 const pay = (b: Bill, period: string, paidOn: string): Payment => ({ billId: b.id, period, name: b.name, amountCentavos: b.amountCentavos, dueDate: dueDateIn(period, b.dueDay), paidOn });
@@ -84,4 +84,11 @@ test('the paid list covers this month only', () => {
   const payments = [pay(b, '2026-11', '2026-11-10'), pay(b, '2026-12', '2027-01-02'), pay(b, '2027-01', '2026-12-30')];
   assert.deepEqual(recentlyPaid([b], payments, '2027-01-13').map((p) => p.period), ['2026-12', '2027-01']);
   assert.deepEqual(recentlyPaid([], payments, '2027-01-13'), []);
+});
+
+test('a date is paid only when every bill due on it is paid', () => {
+  assert.equal(billsMark([]), null);
+  assert.equal(billsMark([{ paid: false }]), 'unpaid');
+  assert.equal(billsMark([{ paid: true }, { paid: false }]), 'unpaid');
+  assert.equal(billsMark([{ paid: true }, { paid: true }]), 'paid');
 });

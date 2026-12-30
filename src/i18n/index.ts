@@ -6,7 +6,7 @@ import { formatPeso } from '@/domain/money';
 import type { DueBill } from '@/domain/week';
 
 import app from '../../app.json';
-import { dayLetter, dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates';
+import { dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates';
 
 export const t = {
   tabs: { today: 'Today', week: 'Week', month: 'Month', lists: 'Lists' },
@@ -24,7 +24,8 @@ export const t = {
   saveFailedBody: 'Hindi na-save ang huling pagbabago. Ligtas pa ang mga dati mong naka-save. Tingnan kung may bakanteng storage ang phone, tapos subukan ulit.',
 
   dayName,
-  dayLetter,
+  /** Lunes to Linggo, in English for the Month column headers only. Give screen readers `dayName`. */
+  columnLetters: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
   fullDate,
   monthDay,
   monthName,
@@ -64,7 +65,7 @@ export const t = {
   nextMonth: 'Susunod na buwan',
   previousMonth: 'Nakaraang buwan',
   thisMonth: 'Bumalik sa buwang ito',
-  mark: { plan: 'May plano', bill: 'May bayarin', sahod: 'Sahod', holiday: 'Holiday' },
+  mark: { plan: 'May plano', unpaid: 'May babayaran', paid: 'Bayad na lahat', sahod: 'Sahod', holiday: 'Holiday' },
   hide: 'Itago',
   hideLegend: 'Itago ang kahulugan ng mga marka',
   showLegend: 'Ano ang mga marka?',
@@ -145,8 +146,11 @@ export const t = {
   paydayDay: (day: number) => `Ika-${day} ng buwan`,
   skip: 'Laktawan muna',
   movePayday: 'Agahan ang sahod kapag weekend o holiday',
+  showPeligro: 'Ipakita ang petsa de peligro',
+  peligroDays: (n: number) => `${n} araw bago ang sahod`,
+  peligroUnit: 'Araw',
   repeatWelcome: 'Ulitin ang welcome',
-  repeatWelcomeNote: 'Pansamantala, para sa testing. Mabubura ang naka-save na pangalan at setting ng sahod. Hindi mabubura ang laman ng planner.',
+  repeatWelcomeNote: 'Pansamantala, para sa testing. Mabubura ang naka-save na pangalan at mga setting. Hindi mabubura ang laman ng planner.',
 
   big3: 'Big 3',
   big3Empty: 'Wala pang plano. Simulan natin sa isa.',

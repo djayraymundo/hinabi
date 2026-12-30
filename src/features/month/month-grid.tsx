@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { dayLabels } from '@/components/day-items';
-import { billsDueOn, type Period } from '@/domain/bills';
+import { billsDueOn, billsMark, type Period } from '@/domain/bills';
 import { toLocalDate, type PlannerDate } from '@/domain/dates';
 import { HOLIDAYS } from '@/domain/holidays';
 import { monthGrid } from '@/domain/month';
@@ -34,15 +34,17 @@ export const MonthGrid = memo(function MonthGrid({ period, today, selected, plan
   const { bills, payments } = useBills();
 
   const box = (date: PlannerDate) => {
-    const payday = paydayMark(date, profile.payday, profile.movePayday);
+    const payday = paydayMark(date, profile);
+    const due = billsMark(billsDueOn(bills, payments, date));
     const has = {
       plan: planned.has(date),
-      bill: billsDueOn(bills, payments, date).length > 0,
+      unpaid: due === 'unpaid',
+      paid: due === 'paid',
       sahod: payday === 'sahod',
       holiday: HOLIDAYS.some((h) => h.date === date),
     };
     const isToday = date === today;
-    const spoken = [isToday && t.now, t.date(date), has.plan && t.mark.plan, has.bill && t.mark.bill, ...dayLabels(date, profile).map((l) => l.text)];
+    const spoken = [isToday && t.now, t.date(date), has.plan && t.mark.plan, due && t.mark[due], ...dayLabels(date, profile).map((l) => l.text)];
     return (
       <Pressable
         key={date}
