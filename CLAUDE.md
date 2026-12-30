@@ -254,6 +254,8 @@ Continue with the steps below. Skip work that is already done, including SQLite 
 * Do not add sample data to the app. State clearly what is missing or unfinished.
 * Preserve user data and offline behavior in every change.
 * Never commit secrets, signing keys, or `.env` files.
+* This is a Windows PC without Python. Never try Python. Use the built-in file editing tools for edits, and Node only when a script is truly needed.
+* My test phone is an iPhone with Expo Go. No Android phone is available yet.
 
 ### Commands
 
