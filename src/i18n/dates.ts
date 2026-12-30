@@ -13,8 +13,8 @@ export const dayName = (date: PlannerDate) => DAYS[toLocalDate(date).getDay()];
 /** "Enero 2027", from `YYYY-MM` */
 export const monthName = (period: string) => `${MONTHS[Number(period.slice(5)) - 1]} ${period.slice(0, 4)}`;
 
+/** "Enero 13" */
+export const monthDay = (date: PlannerDate) => `${MONTHS[toLocalDate(date).getMonth()]} ${toLocalDate(date).getDate()}`;
+
 /** "Enero 13, 2027" */
-export function fullDate(date: PlannerDate) {
-  const d = toLocalDate(date);
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
-}
+export const fullDate = (date: PlannerDate) => `${monthDay(date)}, ${toLocalDate(date).getFullYear()}`;

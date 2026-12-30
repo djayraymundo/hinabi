@@ -31,7 +31,7 @@ export function Bayarin({ notify }: { notify: Notify }) {
   const paid = recentlyPaid(bills, payments, today);
   const groups = payday
     ? [
-        { title: t.beforePayday, items: unpaid.filter((b) => b.dueDate < payday) },
+        { title: t.beforePayday(payday), items: unpaid.filter((b) => b.dueDate < payday) },
         { title: t.afterPayday, items: unpaid.filter((b) => b.dueDate >= payday) },
       ]
     : [...new Set(unpaid.map((b) => b.period))].map((period) => ({ title: t.monthName(period), items: unpaid.filter((b) => b.period === period) }));
@@ -50,10 +50,9 @@ export function Bayarin({ notify }: { notify: Notify }) {
     <ScrollView contentContainerStyle={styles.page}>
       {summary ? (
         <View style={styles.summary} accessible>
-          <AppText variant="bodyBold">{t.beforePayday}</AppText>
           <AppText variant="date">{t.billsTotal(summary)}</AppText>
-          {summary.billCount > 0 && <AppText>{t.billsCount(summary)}</AppText>}
-          <AppText variant="note">{t.nextPayday(payday)}</AppText>
+          <AppText>{t.billsCount(summary, payday)}</AppText>
+          {summary.withoutAmount > 0 && <AppText>{t.billsWithoutAmount(summary.withoutAmount)}</AppText>}
         </View>
       ) : (
         <View style={styles.summary}>

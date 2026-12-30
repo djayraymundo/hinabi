@@ -4,7 +4,7 @@ import type { Meal } from '@/domain/day';
 import { formatPeso } from '@/domain/money';
 
 import app from '../../app.json';
-import { dayName, fullDate, monthName } from './dates';
+import { dayName, fullDate, monthDay, monthName } from './dates';
 
 export const t = {
   tabs: { today: 'Today', week: 'Week', month: 'Month', lists: 'Lists' },
@@ -32,25 +32,24 @@ export const t = {
   payday: (nights: number) => (nights === 0 ? 'Sahod na ngayon.' : `${nights} tulog na lang, sahod na.`),
   bills: ({ billCount, totalCentavos, withoutAmount }: BillSummary) => {
     if (billCount === 0) return 'Walang bayarin bago mag-sahod';
-    const missing = withoutAmount ? ` (${withoutAmount} walang halaga)` : '';
     // No total when no bill has an amount, since "₱0" would be wrong.
-    const total = withoutAmount < billCount ? `: ${formatPeso(totalCentavos)}` : '';
-    return `${billCount} bayarin${total}${missing}`;
+    if (withoutAmount === billCount) return `Itabi muna: wala pang halaga (${billCount} bayarin)`;
+    return `Itabi muna: ${formatPeso(totalCentavos)} (${billCount} bayarin${withoutAmount ? `, ${withoutAmount} walang halaga` : ''})`;
   },
   openBills: 'Buksan ang Bayarin',
   setPayday: 'Ilagay ang araw ng sahod',
 
   bayarin: 'Bayarin',
-  beforePayday: 'Bago mag-sahod',
-  afterPayday: 'Pagkatapos ng sahod',
+  beforePayday: (payday: PlannerDate) => `Bayaran bago ang ${monthDay(payday)}`,
+  afterPayday: 'Sa sahod na',
   paid: 'Bayad na',
-  nextPayday: (date: PlannerDate) => `Sahod: ${dayName(date)}, ${fullDate(date)}`,
   billsTotal: ({ billCount, totalCentavos, withoutAmount }: BillSummary) => {
-    if (billCount === 0) return 'Walang bayarin';
-    return withoutAmount < billCount ? formatPeso(totalCentavos) : 'Wala pang halaga';
+    if (billCount === 0) return 'Walang kailangang itabi';
+    return withoutAmount < billCount ? `Itabi muna: ${formatPeso(totalCentavos)}` : 'Itabi muna: wala pang halaga';
   },
-  billsCount: ({ billCount, withoutAmount }: BillSummary) =>
-    `${billCount} bayarin${withoutAmount ? `, ${withoutAmount} ang walang halaga` : ''}`,
+  billsCount: ({ billCount }: BillSummary, payday: PlannerDate) =>
+    `${billCount === 0 ? 'Walang' : `Para sa ${billCount}`} bayarin bago ang sahod sa ${monthDay(payday)}`,
+  billsWithoutAmount: (n: number) => `${n} ang walang halaga`,
   noPayday: 'Nakaayos muna ayon sa buwan.',
   billsEmpty: 'Wala pang bayarin. Simulan natin sa isa.',
   addBill: 'Magdagdag ng bayarin',
@@ -75,6 +74,8 @@ export const t = {
   quantity: 'Dami, puwedeng blangko',
   quantityHint: 'Dami',
   addItem: 'Idagdag sa palengke',
+  editItem: 'I-edit ang bibilhin',
+  itemRemoved: (name: string) => `Binura: ${name}`,
   copyToMessenger: 'Copy to Messenger',
   messengerTitle: 'Palengke:',
   copied: 'Nakopya na. I-paste sa Messenger.',

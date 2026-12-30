@@ -74,7 +74,9 @@ Today is the home screen.
 * **Petsa de Peligro:** a gentle highlight before the next payday.
 * **Bayarin:** due day, optional amount, monthly recurrence, paid status, and local reminders.
 * **Bago Mag-Sahod:** total of unpaid bills due before the next payday. Show how many bills have no amount.
-* **Palengke:** grocery checklist with a "Copy to Messenger" plain-text formatter.
+  * Bayarin wording, with the real next payday: "Itabi muna: ₱3,499", then "Para sa 2 bayarin bago ang sahod sa Enero 15". Groups: "Bayaran bago ang Enero 15" and "Sa sahod na".
+  * Today wording: "Itabi muna: ₱3,499 (2 bayarin, 1 walang halaga)" on the second line of the payday summary.
+* **Palengke:** grocery checklist with a "Copy to Messenger" plain-text formatter. Tap the box to check an item off, or its text to edit or delete it.
 * **PH holidays:** bundled with the app, with a visibility toggle.
 
 ### Personalization

@@ -59,7 +59,8 @@ export function BillSheet({ today, editing, onSave, onDelete, onClose }: Props) 
   );
 }
 
-function Field({ label, ...props }: TextInputProps & { label: string }) {
+/** A labelled text field for a sheet. */
+export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={styles.field}>
       <AppText variant="control">{label}</AppText>

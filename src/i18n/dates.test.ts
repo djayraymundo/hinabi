@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { addDays } from '../domain/dates.ts';
-import { dayName, fullDate, monthName } from './dates.ts';
+import { dayName, fullDate, monthDay, monthName } from './dates.ts';
 
 test('day and month names are always in full', () => {
   assert.equal(dayName('2027-01-13'), 'Miyerkules');
   assert.equal(fullDate('2027-01-13'), 'Enero 13, 2027');
+  assert.equal(monthDay('2027-01-15'), 'Enero 15');
   assert.equal(fullDate('2027-09-30'), 'Setyembre 30, 2027');
   assert.equal(fullDate('2028-02-29'), 'Pebrero 29, 2028');
   assert.equal(monthName('2027-12'), 'Disyembre 2027');

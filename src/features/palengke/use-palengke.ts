@@ -14,6 +14,7 @@ export function usePalengke() {
       setItems((all) => [...all, item]);
     },
     toggle: (id: string) => setItems((all) => all.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i))),
+    edit: (item: PalengkeItem) => setItems((all) => all.map((i) => (i.id === item.id ? item : i))),
     remove: (gone: PalengkeItem[]) => setItems((all) => all.filter((i) => !gone.some((g) => g.id === i.id))),
     restore: (gone: PalengkeItem[]) => setItems((all) => [...all, ...gone]),
   };

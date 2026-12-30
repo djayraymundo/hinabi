@@ -3,9 +3,13 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { BottomSheet } from '@/components/bottom-sheet';
 import { CheckBox } from '@/components/check-box';
+import { SheetActions } from '@/components/entry-sheet';
 import { Icon } from '@/components/icon';
 import { messengerList } from '@/domain/messenger';
+import type { PalengkeItem } from '@/domain/palengke';
+import { Field } from '@/features/bills/bill-sheet';
 import type { Notify } from '@/features/lists/lists-screen';
 import { t } from '@/i18n';
 import { colors, spacing, TAP, type } from '@/theme';
@@ -14,9 +18,10 @@ import type { usePalengke } from './use-palengke';
 
 type Props = { list: ReturnType<typeof usePalengke>; notify: Notify };
 
-export function Palengke({ list: { items, add, toggle, remove, restore }, notify }: Props) {
+export function Palengke({ list: { items, add, edit, toggle, remove, restore }, notify }: Props) {
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState('');
+  const [editing, setEditing] = useState<PalengkeItem | null>(null);
   const nameInput = useRef<ComponentRef<typeof TextInput>>(null);
   const bought = items.filter((i) => i.checked);
   const nothingToCopy = bought.length === items.length;
@@ -54,18 +59,26 @@ export function Palengke({ list: { items, add, toggle, remove, restore }, notify
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
         {items.length === 0 && <AppText variant="empty" style={styles.note}>{t.palengkeEmpty}</AppText>}
         {items.map((item) => (
-          <Pressable
-            key={item.id}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: item.checked }}
-            accessibilityLabel={[item.name, item.quantity].filter(Boolean).join(', ')}
-            onPress={() => toggle(item.id)}
-            style={({ pressed }) => [styles.row, pressed && styles.dim]}
-          >
-            <View style={styles.check}><CheckBox checked={item.checked} /></View>
-            <AppText variant="entry" style={[styles.fill, item.checked && styles.bought]}>{item.name}</AppText>
-            {item.quantity !== '' && <AppText style={styles.itemQuantity}>{item.quantity}</AppText>}
-          </Pressable>
+          <View key={item.id} style={styles.row}>
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: item.checked }}
+              accessibilityLabel={item.name}
+              onPress={() => toggle(item.id)}
+              style={({ pressed }) => [styles.check, pressed && styles.dim]}
+            >
+              <CheckBox checked={item.checked} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.edit([item.name, item.quantity].filter(Boolean).join(', '))}
+              onPress={() => setEditing(item)}
+              style={({ pressed }) => [styles.item, pressed && styles.dim]}
+            >
+              <AppText variant="entry" style={[styles.fill, item.checked && styles.bought]}>{item.name}</AppText>
+              {item.quantity !== '' && <AppText style={styles.itemQuantity}>{item.quantity}</AppText>}
+            </Pressable>
+          </View>
         ))}
 
         <View style={styles.actions}>
@@ -86,7 +99,37 @@ export function Palengke({ list: { items, add, toggle, remove, restore }, notify
         </View>
         <AppText variant="note" style={styles.note}>{t.sampleNote}</AppText>
       </ScrollView>
+      {editing && (
+        <ItemSheet
+          item={editing}
+          onSave={edit}
+          onDelete={() => {
+            remove([editing]);
+            notify(t.itemRemoved(editing.name), () => restore([editing]));
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </View>
+  );
+}
+
+type SheetProps = { item: PalengkeItem; onSave: (item: PalengkeItem) => void; onDelete: () => void; onClose: () => void };
+
+/** Mount it only while open, so it always starts from the current item. */
+function ItemSheet({ item, onSave, onDelete, onClose }: SheetProps) {
+  const [name, setName] = useState(item.name);
+  const [quantity, setQuantity] = useState(item.quantity);
+  const save = () => {
+    onSave({ ...item, name: name.trim(), quantity: quantity.trim() });
+    onClose();
+  };
+  return (
+    <BottomSheet title={t.editItem} visible onClose={onClose} closeLabel={t.cancel}>
+      <Field label={t.item} value={name} onChangeText={setName} placeholder={t.itemHint} />
+      <Field label={t.quantity} value={quantity} onChangeText={setQuantity} placeholder={t.quantityHint} />
+      <SheetActions ready={name.trim() !== ''} onSave={save} onDelete={() => { onDelete(); onClose(); }} />
+    </BottomSheet>
   );
 }
 
@@ -98,8 +141,9 @@ const styles = StyleSheet.create({
   add: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
   // Room at the end for the notice bar.
   page: { paddingHorizontal: spacing.ml, paddingBottom: 96 },
-  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm, borderBottomWidth: 1, borderColor: colors.line },
-  check: { width: TAP, alignItems: 'center' },
+  row: { flexDirection: 'row', borderBottomWidth: 1, borderColor: colors.line },
+  check: { width: TAP, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
+  item: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
   bought: { color: colors.hint },
   itemQuantity: { maxWidth: '40%', marginLeft: spacing.sm },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg },
