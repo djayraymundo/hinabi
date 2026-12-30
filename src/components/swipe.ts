@@ -24,18 +24,33 @@ export function settleSpring(velocityX: number) {
   return { mass: 4, stiffness: 4 * pull * pull, damping: 8 * pull, velocity: velocityX, overshootClamping: true };
 }
 
-/** How far a pull past the edge must travel to change the day. Distance only, so speed never counts. */
-export const PULL_AT = 140;
-const PULL_SHOWS_AT = 16;
+/** Finger travel past the edge that changes the day, in dp. Tune the pull here. */
+export const PULL_AT = 70;
+/** Moving back this far from the furthest point cancels the pull. */
+const PULL_BACK = 15;
+/** A flick this long and this fast (dp per second) counts before reaching PULL_AT. */
+const FLICK_AT = 25;
+const FLICK_SPEED = 500;
 
 /**
  * Where a pull past the end of a page stands. Positive is the next day, negative the previous.
- * 0 is no pull, 1 is still short, and 2 changes the day on release.
+ * 0 is no pull, 1 is still short, and 2 changes the day on release. `furthest` is the largest `dy` so far.
  */
-export function pullStage(dy: number, fromTop: boolean, fromBottom: boolean): -2 | -1 | 0 | 1 | 2 {
+export function pullStage(dy: number, furthest: number, fromTop: boolean, fromBottom: boolean): -2 | -1 | 0 | 1 | 2 {
   'worklet';
-  if (Math.abs(dy) < PULL_SHOWS_AT) return 0;
-  const far = Math.abs(dy) >= PULL_AT;
-  if (dy < 0) return !fromBottom ? 0 : far ? 2 : 1;
-  return !fromTop ? 0 : far ? -2 : -1;
+  if (dy === 0 || !(dy < 0 ? fromBottom : fromTop)) return 0;
+  const ready = Math.abs(dy) >= PULL_AT && Math.abs(furthest - dy) < PULL_BACK;
+  if (dy < 0) return ready ? 2 : 1;
+  return ready ? -2 : -1;
+}
+
+/** Which way a released pull changes the day: 1 is the next day, -1 the previous, 0 stays. */
+export function pullTurn(dy: number, furthest: number, velocityY: number, fromTop: boolean, fromBottom: boolean): -1 | 0 | 1 {
+  'worklet';
+  const stage = pullStage(dy, furthest, fromTop, fromBottom);
+  if (stage === 0 || Math.abs(furthest - dy) >= PULL_BACK) return 0;
+  const speed = velocityY * Math.sign(dy); // below 0 is moving back
+  const turns = Math.abs(stage) === 2 ? speed > -FLICK_SPEED : Math.abs(dy) >= FLICK_AT && speed >= FLICK_SPEED;
+  if (!turns) return 0;
+  return stage > 0 ? 1 : -1;
 }

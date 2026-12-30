@@ -1,20 +1,18 @@
 import { useState, type ComponentRef, type PropsWithChildren, type Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useNativeGesture, usePanGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
-import Animated, { useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { AppText } from '@/components/app-text';
-import { pullStage } from '@/components/swipe';
+import { PULL_AT, pullStage, pullTurn } from '@/components/swipe';
 import { useSwipeLocked } from '@/components/swipe-lock';
 import { addDays, type PlannerDate } from '@/domain/dates';
 import { t } from '@/i18n';
 import { colors, spacing, TAP } from '@/theme';
 
-/** How long the page must rest before a touch counts as starting at the edge. */
-const STILL_MS = 150;
 /** Allows for rounded scroll positions. */
-const EDGE = 2;
+const EDGE = 4;
 
 export type DayScrollRef = ComponentRef<typeof Animated.ScrollView>;
 
@@ -36,15 +34,16 @@ export function DayScroll({ ref, date, today, scrollY, height, minHeight, scroll
   const [stage, setStage] = useState(0);
   const shown = useSharedValue(0);
   const contentHeight = useSharedValue(0);
-  const movedAt = useSharedValue(0);
-  const start = useSharedValue({ top: false, bottom: false });
+  const start = useSharedValue({ y: 0, top: false, bottom: false });
+  const pulled = useSharedValue(0);
+  const furthest = useSharedValue(0);
 
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.set(e.contentOffset.y);
-    movedAt.set(Date.now());
   });
 
   const turn = (by: number) => onGoTo(addDays(date, by));
+  const hintStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, 0.4 + (0.6 * Math.abs(pulled.get())) / PULL_AT) }));
   const show = (next: number) => {
     'worklet';
     if (next === shown.get()) return;
@@ -59,17 +58,24 @@ export function DayScroll({ ref, date, today, scrollY, height, minHeight, scroll
     maxPointers: 1,
     activeOffsetY: [-10, 10],
     failOffsetX: [-10, 10],
-    onBegin: () => {
-      // A page still gliding or bouncing was not resting at its edge, so a fast scroll never changes the day.
-      const still = Date.now() - movedAt.get() > STILL_MS;
+    onBegin: (e) => {
+      // Decided once per touch, so the swipe that scrolls to the edge never changes the day. Bouncing past it counts as there.
       const y = scrollY.get();
-      start.set({ top: still && y <= EDGE, bottom: still && y + height.get() >= contentHeight.get() - EDGE });
+      start.set({ y: e.absoluteY, top: y <= EDGE, bottom: y + height.get() >= contentHeight.get() - EDGE });
+      pulled.set(0);
+      furthest.set(0);
     },
     onUpdate: (e) => {
-      show(pullStage(e.translationY, start.get().top, start.get().bottom));
+      const { y, top, bottom } = start.get();
+      // Measured from the touch itself, since translation can start only once the gesture activates.
+      const dy = e.absoluteY - y;
+      pulled.set(dy);
+      if (dy * furthest.get() <= 0 || Math.abs(dy) > Math.abs(furthest.get())) furthest.set(dy);
+      show(pullStage(dy, furthest.get(), top, bottom));
     },
     onDeactivate: (e) => {
-      if (!e.canceled && Math.abs(shown.get()) === 2) scheduleOnRN(turn, Math.sign(shown.get()));
+      const by = e.canceled ? 0 : pullTurn(pulled.get(), furthest.get(), e.velocityY, start.get().top, start.get().bottom);
+      if (by !== 0) scheduleOnRN(turn, by);
     },
     onFinalize: () => {
       show(0);
@@ -94,9 +100,9 @@ export function DayScroll({ ref, date, today, scrollY, height, minHeight, scroll
       </GestureDetector>
       {/* Hidden from screen readers, which use the arrow buttons. */}
       {stage !== 0 && (
-        <View style={[styles.hint, stage > 0 ? styles.bottom : styles.top]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Animated.View style={[styles.hint, stage > 0 ? styles.bottom : styles.top, hintStyle]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <AppText variant="control" style={styles.hintText}>{Math.abs(stage) === 2 ? t.pullRelease : t.pullMore(date, stage, today)}</AppText>
-        </View>
+        </Animated.View>
       )}
     </View>
   );

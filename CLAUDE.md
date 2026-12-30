@@ -66,8 +66,9 @@ Today is the home screen.
 * **Ulam:** quick text plus chips for almusal, tanghalian, merienda, and hapunan.
 * **Tubig and Kape:** tap counters with undo.
 * **Changing the day:** Today scrolls normally. Pulling up past the bottom opens the next day, and pulling down past the top opens the previous day. Small arrow buttons beside the date do the same. A new day opens at its top.
-  * A pull counts only if it starts with the page resting at that edge and passes a clear distance. A fast scroll that reaches the edge never changes the day.
-  * While pulling, show "Hilahin pa para sa bukas" or "Hilahin pa para sa kahapon", then "Bitawan". Use the day name when not on today.
+  * It takes at most two swipes: one to reach the edge, then one pull. Any new touch at the edge counts, even while the page is still bouncing. The swipe that scrolls to the edge never changes the day, no matter how fast.
+  * A pull needs about 70dp of finger travel (`PULL_AT` in `src/components/swipe.ts`), or a quick, short flick. Moving back before releasing cancels it.
+  * The hint shows as soon as the pull starts and grows clearer. Show "Hilahin pa para sa bukas" or "Hilahin pa para sa kahapon", then "Bitawan" when ready. Use the day name when not on today.
 * **Sticker layer:** add, drag, pinch-resize, rotate, reorder, and delete.
 
 ### Week and Month
