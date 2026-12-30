@@ -2,11 +2,10 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Icon } from '@/components/icon';
+import { DayItems, dayLabels } from '@/components/day-items';
 import { billsDueOn } from '@/domain/bills';
 import type { PlannerDate } from '@/domain/dates';
 import type { Day } from '@/domain/day';
-import { HOLIDAYS } from '@/domain/holidays';
 import { paydayMark } from '@/domain/payday';
 import { weekItems } from '@/domain/week';
 import { useBills } from '@/features/bills/use-bills';
@@ -33,10 +32,7 @@ export const WeekDay = memo(function WeekDay({ date, day, today, width, height, 
   const { bills, payments } = useBills();
   const mark = paydayMark(date, profile.payday, profile.movePayday);
   const isToday = date === today;
-  const labels = [
-    ...(mark ? [{ text: t.paydayMark[mark], color: mark === 'sahod' ? colors.dahon : colors.talong }] : []),
-    ...HOLIDAYS.filter((h) => h.date === date).map((h) => ({ text: t.holiday(h), color: colors.magenta })),
-  ];
+  const labels = dayLabels(date, profile);
 
   const items = weekItems(day, billsDueOn(bills, payments, date));
   const inBox = height !== undefined;
@@ -70,32 +66,12 @@ export const WeekDay = memo(function WeekDay({ date, day, today, width, height, 
       </View>
       {labels.map(({ text, color }) => <AppText key={text} variant="bodyBold" numberOfLines={lines} style={[styles.text, { color }]}>{text}</AppText>)}
 
-      {shown.map((entry) => {
-        if (entry.kind === 'big3') {
-          const { id, text, done } = entry.item;
-          return (
-            <View key={id} style={styles.big3}>
-              <View style={styles.mark}>{done ? <Icon name="check" size={16} strokeWidth={3} /> : <View style={styles.notDone} />}</View>
-              <AppText variant="entry" numberOfLines={lines} style={[styles.text, styles.fill]}>{text}</AppText>
-            </View>
-          );
-        }
-        if (entry.kind === 'block') {
-          const { hour, text } = entry.block;
-          return (
-            <AppText key={hour} variant="entry" numberOfLines={lines} style={styles.text}>
-              <AppText variant="control" style={styles.text}>{t.hour(hour)}</AppText> {text}
-            </AppText>
-          );
-        }
-        return <AppText key={entry.bill.billId} variant="bodyBold" numberOfLines={lines} style={styles.text}>{t.weekBill(entry.bill, date < today)}</AppText>;
-      })}
+      <DayItems items={shown} past={date < today} lines={lines} />
     </Pressable>
   );
 });
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
   shrink: { flexShrink: 1 },
   // Border and padding always add up to INSET.
   box: { borderWidth: 1, borderColor: colors.line, padding: INSET - 1, overflow: 'hidden' },
@@ -106,9 +82,5 @@ const styles = StyleSheet.create({
   line: { lineHeight: 20 },
   text: { fontSize: 15, lineHeight: 20 },
   now: { backgroundColor: colors.talong, color: colors.onTalong, paddingHorizontal: spacing.xs },
-  big3: { flexDirection: 'row', gap: spacing.xs },
-  mark: { width: 16, height: 20, alignItems: 'center', justifyContent: 'center' },
-  // Round and small, so it does not look like a checkbox to tap.
-  notDone: { width: 9, height: 9, borderRadius: 5, borderWidth: 1.5, borderColor: colors.talong },
   pressed: { opacity: 0.7 },
 });

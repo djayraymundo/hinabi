@@ -20,6 +20,17 @@ export function loadDay(db: Db, date: PlannerDate): Day {
   };
 }
 
+/** Dates in a month (`YYYY-MM`) with a Big 3 item or a time block. One query, so a month never has to load every day. */
+export function loadPlannedDates(db: Db, period: string): Set<PlannerDate> {
+  const month = [`${period}-01`, `${period}-31`];
+  const rows = db.getAllSync<{ date: PlannerDate }>(
+    `SELECT date FROM big3_items WHERE date BETWEEN ? AND ? AND deletedAt IS NULL
+     UNION SELECT date FROM time_blocks WHERE date BETWEEN ? AND ? AND deletedAt IS NULL`,
+    [...month, ...month],
+  );
+  return new Set(rows.map((r) => r.date));
+}
+
 type Saved = { table: string; key: Row; row: Row };
 
 /** Every row these days need, by a name that stays the same when an item moves to another date. */

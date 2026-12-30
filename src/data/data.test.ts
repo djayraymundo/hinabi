@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { billsBeforePayday, editBill, unpaidBills, type Bill } from '../domain/bills.ts';
 import { moveToNextDay, type Day } from '../domain/day.ts';
 import { deleteBill, deletePayment, loadBills, saveBill, savePayment } from './bills.ts';
-import { loadDay, saveDays } from './days.ts';
+import { loadDay, loadPlannedDates, saveDays } from './days.ts';
 import type { Db } from './db.ts';
 import { migrate, MIGRATIONS } from './migrations.ts';
 import { deletePalengke, loadPalengke, savePalengke } from './palengke.ts';
@@ -122,6 +122,19 @@ test('rows get a UUID, timestamps, and a soft delete that undo brings back', () 
   saveDays(db, none, { [D1]: fullDay });
   assert.deepEqual(loadDay(db, D1), fullDay);
   assert.equal(count(db, 'time_blocks'), 2);
+});
+
+test('a month lists dates with a Big 3 item or a time block, until they are removed', () => {
+  const db = fresh();
+  const big3Only = { ...empty(), big3: [item('x')] };
+  const blockOnly = { ...empty(), blocks: [{ hour: 7, text: 'Hatid' }] };
+  const none = { [D1]: empty(), [D2]: empty(), '2027-01-01': empty(), '2027-01-02': empty() };
+  const days = { [D1]: fullDay, [D2]: big3Only, '2027-01-01': blockOnly, '2027-01-02': { ...empty(), kape: 1 } };
+  saveDays(db, none, days);
+  assert.deepEqual([...loadPlannedDates(db, '2027-01')].sort(), ['2027-01-01', D1]);
+  assert.deepEqual([...loadPlannedDates(db, '2027-02')], [D2]);
+  saveDays(db, days, none);
+  assert.equal(loadPlannedDates(db, '2027-01').size, 0);
 });
 
 test('"Bukas na lang" moves the item, or trades places when tomorrow is full', () => {

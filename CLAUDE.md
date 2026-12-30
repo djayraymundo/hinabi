@@ -83,8 +83,10 @@ Today is the home screen.
   * Week is read-only. Big 3 items show small done and not-done marks that cannot be tapped. Tapping anywhere in a day box opens that day in Today, where items are marked done.
   * Each item takes one compact line at 15pt text, so all 3 Big 3 items fit on a normal phone. Screen readers hear every item in the box, including hidden ones, and whether each Big 3 is done.
   * When larger system text makes the boxes too small, Week becomes a scrollable one-column list that changes weeks with the arrows only.
-* Month shows holidays, payday markers, bills due, and a dot for days with entries.
-* Tapping a day in Week or Month opens its Today sheet.
+* **Month** is one month on one screen, Lunes to Linggo, with 4 to 6 rows. It is read-only.
+  * Swipe up for the next month and down for the previous one. The header is the same as Week, with the full month and year.
+  * Small shapes show what a day has: circle for "May plano" (Big 3 or time blocks), square for "May bayarin", diamond for "Sahod", triangle for "Holiday". Petsa de Peligro has a gentle highlight with a dashed edge. A legend explains them and can be hidden.
+  * Tapping a date opens a small sheet with its full date, Big 3, time blocks, bills due, sahod, and holidays. The date stays visible above the sheet, and another date can be tapped while it is open. "Buksan ang araw" opens the date in Today.
 * Stickers are editable on the daily sheet only.
 
 ### Pinoy Context Engine
@@ -208,7 +210,7 @@ Plans are dyed strips woven into the page. `design/directions.html` is the visua
 * **Cover:** stepped diamond banig weave with a plain name plate
 * **Today header:** one woven band at the top. Do not add more patterns to this screen.
 * **Date:** the full day name large, with the full date smaller below it: "Miyerkules", then "Enero 13, 2027". Both lines open the date picker.
-* **Day and month names:** never abbreviate them in Tagalog anywhere in the app. Always write Lunes to Linggo and Enero to Disyembre in full.
+* **Day and month names:** never abbreviate them in Tagalog anywhere in the app. Always write Lunes to Linggo and Enero to Disyembre in full. The only exception is the Month column headers, L M M H B S L, which screen readers hear as full names.
 * **Payday summary:** two lines at most. Tapping it opens Bayarin.
 * **Big 3:** solid dyed strips with woven ends. This is the only section with solid strips.
 * **Time blocks:** straw background, thin colored woven edge, dark text

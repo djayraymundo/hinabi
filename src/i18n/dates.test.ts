@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { addDays } from '../domain/dates.ts';
-import { dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates.ts';
+import { dayLetter, dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates.ts';
 
 test('day and month names are always in full', () => {
   assert.equal(dayName('2027-01-13'), 'Miyerkules');
@@ -13,6 +13,7 @@ test('day and month names are always in full', () => {
   assert.equal(monthName('2027-12'), 'Disyembre 2027');
   const week = [0, 1, 2, 3, 4, 5, 6].map((i) => dayName(addDays('2027-01-11', i)));
   assert.equal(week.join(), 'Lunes,Martes,Miyerkules,Huwebes,Biyernes,Sabado,Linggo');
+  assert.equal([0, 1, 2, 3, 4, 5, 6].map((i) => dayLetter(addDays('2027-01-11', i))).join(' '), 'L M M H B S L');
   const months = Array.from({ length: 12 }, (_, i) => fullDate(`2027-${String(i + 1).padStart(2, '0')}-01`).split(' ')[0]);
   assert.equal(months.join(), 'Enero,Pebrero,Marso,Abril,Mayo,Hunyo,Hulyo,Agosto,Setyembre,Oktubre,Nobyembre,Disyembre');
 });

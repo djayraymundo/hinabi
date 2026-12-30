@@ -1,9 +1,9 @@
 import { createContext, use, useCallback, useReducer, useState, type PropsWithChildren } from 'react';
 
-import { loadDay, saveDays, type Days } from '@/data/days';
+import { loadDay, loadPlannedDates, saveDays, type Days } from '@/data/days';
 import type { Db } from '@/data/db';
 import { newId, trySave, useDb } from '@/data/planner-data';
-import { billsBeforePayday } from '@/domain/bills';
+import { billsBeforePayday, periodOf, type Period } from '@/domain/bills';
 import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
 import { moveToNextDay, saveBig3, saveBlock, topZ, type Big3Item, type Day, type Meal, type Sticker } from '@/domain/day';
 import { nextPayday } from '@/domain/payday';
@@ -19,6 +19,8 @@ export type EditDays = (dates: PlannerDate[], change: (...days: Day[]) => Day[] 
 function openDays(db: Db, onChange: () => void) {
   const days: Days = {};
   const dayOf = (date: PlannerDate) => (days[date] ??= loadDay(db, date));
+  const planned: Record<Period, Set<PlannerDate>> = {};
+  const plannedIn = (period: Period) => (planned[period] ??= loadPlannedDates(db, period));
   const edit: EditDays = (dates, change) => {
     let changed = false;
     const saved = trySave(() => {
@@ -28,12 +30,13 @@ function openDays(db: Db, onChange: () => void) {
       const byDate = (list: Day[]): Days => Object.fromEntries(dates.map((d, i) => [d, list[i]]));
       saveDays(db, byDate(before), byDate(after));
       Object.assign(days, byDate(after));
+      for (const date of dates) delete planned[periodOf(date)];
       changed = true;
       onChange();
     });
     return saved && changed;
   };
-  return { dayOf, edit };
+  return { dayOf, plannedIn, edit };
 }
 
 /** Every date's saved entries, and the date open in Today. Shared, so a change in one tab shows in the others. */

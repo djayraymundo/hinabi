@@ -10,6 +10,9 @@ const MONTHS = [
 /** "Miyerkules" */
 export const dayName = (date: PlannerDate) => DAYS[toLocalDate(date).getDay()];
 
+/** "M", for the Month column headers only. Give screen readers the full name. */
+export const dayLetter = (date: PlannerDate) => dayName(date)[0];
+
 /** "Enero 2027", from `YYYY-MM` */
 export const monthName = (period: string) => `${MONTHS[Number(period.slice(5)) - 1]} ${period.slice(0, 4)}`;
 

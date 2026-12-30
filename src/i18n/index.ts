@@ -6,7 +6,7 @@ import { formatPeso } from '@/domain/money';
 import type { DueBill } from '@/domain/week';
 
 import app from '../../app.json';
-import { dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates';
+import { dayLetter, dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates';
 
 export const t = {
   tabs: { today: 'Today', week: 'Week', month: 'Month', lists: 'Lists' },
@@ -16,7 +16,6 @@ export const t = {
   save: 'I-save',
   remove: 'Burahin',
   edit: (text: string) => `I-edit: ${text}`,
-  notBuilt: (name: string) => `Ginagawa pa ang ${name}. Susunod na ito.`,
 
   openFailed: 'Hindi mabuksan ang planner',
   openFailedBody: 'Walang binura sa mga naka-save mo. Subukan ulit, o isara at buksan muli ang app.',
@@ -25,6 +24,7 @@ export const t = {
   saveFailedBody: 'Hindi na-save ang huling pagbabago. Ligtas pa ang mga dati mong naka-save. Tingnan kung may bakanteng storage ang phone, tapos subukan ulit.',
 
   dayName,
+  dayLetter,
   fullDate,
   monthDay,
   monthName,
@@ -60,6 +60,17 @@ export const t = {
   },
   weekWithoutAmount: (n: number) => `${n} walang halaga`,
   weekBig3: (n: number) => (n === 0 ? 'Walang natitirang Big 3' : `${n} natitirang Big 3`),
+
+  nextMonth: 'Susunod na buwan',
+  previousMonth: 'Nakaraang buwan',
+  thisMonth: 'Bumalik sa buwang ito',
+  mark: { plan: 'May plano', bill: 'May bayarin', sahod: 'Sahod', holiday: 'Holiday' },
+  hide: 'Itago',
+  hideLegend: 'Itago ang kahulugan ng mga marka',
+  showLegend: 'Ano ang mga marka?',
+  showDay: 'Ipakita ang laman ng araw',
+  dayEmpty: 'Wala pang plano. Okay lang.',
+  openTheDay: 'Buksan ang araw',
 
   payday: (nights: number) => (nights === 0 ? 'Sahod na ngayon.' : `${nights} tulog na lang, sahod na.`),
   bills: ({ billCount, totalCentavos, withoutAmount }: BillSummary) => {

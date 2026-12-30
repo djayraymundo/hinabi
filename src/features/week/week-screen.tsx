@@ -1,23 +1,20 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText } from '@/components/app-text';
-import { Icon, type IconName } from '@/components/icon';
+import { HEADER, PeriodHeader } from '@/components/period-header';
 import { SwipePager } from '@/components/swipe-pager';
 import { StrawPaper } from '@/components/woven';
 import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
 import { weekDates, weekStart } from '@/domain/week';
 import { useDays } from '@/features/today/use-days';
 import { t } from '@/i18n';
-import { colors, spacing, TAP } from '@/theme';
+import { colors } from '@/theme';
 
 import { fitsGrid, GAP, gridBox } from './layout';
 import { WeekDay } from './week-day';
 import { WeekSummary } from './week-summary';
-
-const HEADER = 52;
 
 export function WeekScreen() {
   const insets = useSafeAreaInsets();
@@ -68,20 +65,16 @@ export function WeekScreen() {
       <View style={styles.fill} onLayout={(e) => setSpace(e.nativeEvent.layout.height)}>
         {space !== null && (
           <>
-            <View style={[styles.header, grid ? styles.oneRow : styles.wrap]}>
-              {/* Large text gives the range its own line above the buttons. */}
-              <AppText variant="bodyBold" accessibilityRole="header" accessibilityLabel={t.weekRangeSpoken(monday)} numberOfLines={grid ? 2 : undefined} adjustsFontSizeToFit={grid} minimumFontScale={0.7} style={[styles.range, grid ? styles.fill : styles.wide]}>
-                {t.weekRange(monday)}
-              </AppText>
-              {monday !== thisWeek && (
-                <Pressable accessibilityRole="button" accessibilityHint={t.thisWeek} onPress={() => goTo(thisWeek)} style={({ pressed }) => [styles.now, pressed && styles.pressed]}>
-                  <AppText variant="control" style={styles.nowText}>{t.now}</AppText>
-                </Pressable>
-              )}
-              <IconButton icon="up" label={t.previousWeek} onPress={() => step(-1)} />
-              <IconButton icon="down" label={t.nextWeek} onPress={() => step(1)} />
-              <IconButton icon="settings" label={t.settings} onPress={() => router.push('/settings')} />
-            </View>
+            <PeriodHeader
+              title={t.weekRange(monday)}
+              spokenTitle={t.weekRangeSpoken(monday)}
+              oneRow={grid}
+              previousLabel={t.previousWeek}
+              nextLabel={t.nextWeek}
+              nowHint={t.thisWeek}
+              onStep={step}
+              onNow={monday === thisWeek ? undefined : () => goTo(thisWeek)}
+            />
             {grid ? (
               <SwipePager index={daysBetween(openedOn, monday) / 7} height={pageHeight} onTurn={step}>
                 {(offset) => <View style={styles.grid}>{boxes(addDays(monday, offset * 7), box)}</View>}
@@ -97,26 +90,9 @@ export function WeekScreen() {
   );
 }
 
-function IconButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.icon, pressed && styles.pressed]}>
-      <Icon name={icon} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.straw },
   fill: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.ms },
-  oneRow: { height: HEADER },
-  wrap: { flexWrap: 'wrap', justifyContent: 'flex-end' },
-  range: { lineHeight: 20 },
-  wide: { width: '100%', paddingRight: spacing.ms },
-  icon: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
-  now: { minHeight: TAP, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  nowText: { textDecorationLine: 'underline' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, padding: GAP },
   list: { gap: GAP, padding: GAP },
-  pressed: { opacity: 0.7 },
 });

@@ -68,14 +68,15 @@ export function usePager({ index, size, vertical = false, last, enabled = true, 
 type Props = {
   index: number;
   height: number;
+  enabled?: boolean;
   onTurn: (by: number) => void;
   /** Draws the open page (0) and the one on each side (-1 and 1). */
   children: (offset: number) => ReactNode;
 };
 
 /** Endless pages that turn with a swipe up or down. */
-export function SwipePager({ index, height, onTurn, children }: Props) {
-  const { row, swipe } = usePager({ index, size: height, vertical: true, onTurn });
+export function SwipePager({ index, height, enabled, onTurn, children }: Props) {
+  const { row, swipe } = usePager({ index, size: height, vertical: true, enabled, onTurn });
   return (
     <GestureDetector gesture={swipe}>
       <View style={styles.fill} collapsable={false}>
