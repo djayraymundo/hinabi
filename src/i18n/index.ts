@@ -1,6 +1,6 @@
 import type { BillSummary } from '@/domain/bills';
 import type { PlannerDate } from '@/domain/dates';
-import type { Meal } from '@/domain/day';
+import type { Big3Item, Meal } from '@/domain/day';
 import type { Holiday } from '@/domain/holidays';
 import { formatPeso } from '@/domain/money';
 import type { DueBill } from '@/domain/week';
@@ -49,6 +49,7 @@ export const t = {
   // The status comes first, so a long name never hides it.
   weekBill: ({ name, amountCentavos, paid }: DueBill, past: boolean) =>
     `${paid ? 'Bayad na' : past ? 'Lampas na' : 'Bayaran'}: ${name}${amountCentavos === null ? '' : `, ${formatPeso(amountCentavos)}`}`,
+  big3Spoken: ({ text, done }: Big3Item) => `Big 3: ${text}, ${done ? 'tapos na' : 'hindi pa tapos'}`,
   weekSummary: 'Buod ng linggo',
   weekBills: ({ billCount, totalCentavos, withoutAmount }: BillSummary) => {
     if (billCount === 0) return 'Walang bayarin';

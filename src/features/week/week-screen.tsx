@@ -23,7 +23,7 @@ export function WeekScreen() {
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const router = useRouter();
-  const { today, dayOf, edit, openDay } = useDays();
+  const { today, dayOf, openDay } = useDays();
 
   const thisWeek = weekStart(today);
   // Page positions stay tied to the week the screen opened, even if a new week starts.
@@ -56,7 +56,7 @@ export function WeekScreen() {
     const dates = weekDates(start);
     return (
       <>
-        {dates.map((date) => <WeekDay key={date} date={date} day={dayOf(date)} today={today} width={size?.width} height={size?.height} edit={edit} onOpen={open} />)}
+        {dates.map((date) => <WeekDay key={date} date={date} day={dayOf(date)} today={today} width={size?.width} height={size?.height} onOpen={open} />)}
         <WeekSummary dates={dates} style={size} />
       </>
     );

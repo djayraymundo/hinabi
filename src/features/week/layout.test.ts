@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { fitCount, fitsGrid, gridBox } from './layout.ts';
+import { fitsGrid, gridBox, linesIn } from './layout.ts';
 
-test('only whole items fit, in order', () => {
-  assert.equal(fitCount([48, 48, 48], 105), 2);
-  assert.equal(fitCount([48, 20, 20], 88), 3);
-  assert.equal(fitCount([48, 20], 40), 0); // a later, shorter item never jumps ahead
-  assert.equal(fitCount([20], -5), 0);
-  assert.equal(fitCount([], 0), 0);
+test('only whole lines count', () => {
+  assert.equal(linesIn(112, 1), 5);
+  assert.equal(linesIn(111, 1), 4);
+  assert.equal(linesIn(0, 1), 0);
+  // Day, date, and all 3 Big 3, with room for more.
+  assert.ok(linesIn(gridBox(390, 645).height, 1) >= 6);
 });
 
 test('the spread is used at normal text size, and the list at larger sizes', () => {
