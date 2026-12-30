@@ -10,6 +10,9 @@ const MONTHS = [
 /** "Miyerkules" */
 export const dayName = (date: PlannerDate) => DAYS[toLocalDate(date).getDay()];
 
+/** "M", in English for the Month column headers only. Give screen readers `dayName`. */
+export const columnLetter = (date: PlannerDate) => 'SMTWTFS'[toLocalDate(date).getDay()];
+
 /** "Enero 2027", from `YYYY-MM` */
 export const monthName = (period: string) => `${MONTHS[Number(period.slice(5)) - 1]} ${period.slice(0, 4)}`;
 
@@ -20,11 +23,11 @@ export const monthDay = (date: PlannerDate) => `${MONTHS[toLocalDate(date).getMo
 export const fullDate = (date: PlannerDate) => `${monthDay(date)}, ${toLocalDate(date).getFullYear()}`;
 
 /** "Enero 11 - 17, 2027". Names the month and year twice only when they change. */
-export function weekRange(monday: PlannerDate): string {
-  const sunday = addDays(monday, 6);
-  if (monday.slice(0, 4) !== sunday.slice(0, 4)) return `${fullDate(monday)} - ${fullDate(sunday)}`;
-  if (monday.slice(0, 7) !== sunday.slice(0, 7)) return `${monthDay(monday)} - ${fullDate(sunday)}`;
-  return `${monthDay(monday)} - ${toLocalDate(sunday).getDate()}, ${monday.slice(0, 4)}`;
+export function weekRange(start: PlannerDate): string {
+  const end = addDays(start, 6);
+  if (start.slice(0, 4) !== end.slice(0, 4)) return `${fullDate(start)} - ${fullDate(end)}`;
+  if (start.slice(0, 7) !== end.slice(0, 7)) return `${monthDay(start)} - ${fullDate(end)}`;
+  return `${monthDay(start)} - ${toLocalDate(end).getDate()}, ${start.slice(0, 4)}`;
 }
 
 /** Shown while pulling to the day after (`by` above 0) or before `date`. */
@@ -35,4 +38,4 @@ export function pullMore(date: PlannerDate, by: number, today: PlannerDate): str
 }
 
 /** For screen readers: "Enero 11 hanggang 17, 2027" */
-export const weekRangeSpoken = (monday: PlannerDate) => weekRange(monday).replace(' - ', ' hanggang ');
+export const weekRangeSpoken = (start: PlannerDate) => weekRange(start).replace(' - ', ' hanggang ');

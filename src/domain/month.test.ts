@@ -10,7 +10,8 @@ const shape = (period: string) => {
 };
 
 test('a month starts under the right weekday and has every date once', () => {
-  assert.deepEqual(shape('2027-01'), [5, 4, '2027-01-31']); // starts on Friday, ends on Sunday
+  assert.deepEqual(shape('2027-03'), [5, 1, '2027-03-31']); // Monday
+  assert.deepEqual(shape('2027-08'), [5, 0, '2027-08-31']); // Sunday
   for (const period of ['2027-01', '2027-02', '2027-08', '2028-02', '2026-12']) {
     const weeks = monthGrid(period);
     assert.ok(weeks.every((week) => week.length === 7));
@@ -19,14 +20,15 @@ test('a month starts under the right weekday and has every date once', () => {
   }
 });
 
-test('February fits in 4 weeks, and a leap year adds the 29th', () => {
-  assert.deepEqual(shape('2027-02'), [4, 0, '2027-02-28']);
-  assert.deepEqual(shape('2028-02'), [5, 1, '2028-02-29']);
+test('February fits in 4 weeks when it starts on Sunday, and a leap year adds the 29th', () => {
+  assert.deepEqual(shape('2026-02'), [4, 0, '2026-02-28']);
+  assert.deepEqual(shape('2027-02'), [5, 1, '2027-02-28']);
+  assert.deepEqual(shape('2028-02'), [5, 2, '2028-02-29']);
 });
 
 test('a month that starts late in the week takes 6 weeks', () => {
-  assert.deepEqual(shape('2027-05'), [6, 5, '2027-05-31']); // Saturday
-  assert.deepEqual(shape('2027-08'), [6, 6, '2027-08-31']); // Sunday
+  assert.deepEqual(shape('2027-01'), [6, 5, '2027-01-31']); // Friday
+  assert.deepEqual(shape('2027-05'), [6, 6, '2027-05-31']); // Saturday
 });
 
 test('months step across years', () => {

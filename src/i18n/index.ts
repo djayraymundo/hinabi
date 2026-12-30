@@ -6,7 +6,7 @@ import { formatPeso } from '@/domain/money';
 import type { DueBill } from '@/domain/week';
 
 import app from '../../app.json';
-import { dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates';
+import { columnLetter, dayName, fullDate, monthDay, monthName, pullMore, weekRange, weekRangeSpoken } from './dates';
 
 export const t = {
   tabs: { today: 'Today', week: 'Week', month: 'Month', lists: 'Lists' },
@@ -24,8 +24,7 @@ export const t = {
   saveFailedBody: 'Hindi na-save ang huling pagbabago. Ligtas pa ang mga dati mong naka-save. Tingnan kung may bakanteng storage ang phone, tapos subukan ulit.',
 
   dayName,
-  /** Lunes to Linggo, in English for the Month column headers only. Give screen readers `dayName`. */
-  columnLetters: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+  columnLetter,
   fullDate,
   monthDay,
   monthName,

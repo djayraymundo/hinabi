@@ -2,11 +2,14 @@ import type { BillDue } from './bills.ts';
 import { addDays, toLocalDate, type PlannerDate } from './dates.ts';
 import type { Big3Item, Day, TimeBlock } from './day.ts';
 
-/** The Monday of the week `date` is in. */
-export const weekStart = (date: PlannerDate): PlannerDate => addDays(date, -((toLocalDate(date).getDay() + 6) % 7));
+/** The first day in Week. 0 is Sunday, 1 is Monday. Month has its own, `MONTH_STARTS_ON`. */
+export const WEEK_STARTS_ON = 0;
 
-/** Monday to Sunday. */
-export const weekDates = (monday: PlannerDate): PlannerDate[] => [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(monday, i));
+/** The first day of the week `date` is in. */
+export const weekStart = (date: PlannerDate, startsOn: number): PlannerDate => addDays(date, -((toLocalDate(date).getDay() + 7 - startsOn) % 7));
+
+/** The 7 days from `start`. */
+export const weekDates = (start: PlannerDate): PlannerDate[] => [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(start, i));
 
 export type DueBill = BillDue & { paid: boolean };
 export type WeekItem = { kind: 'big3'; item: Big3Item } | { kind: 'block'; block: TimeBlock } | { kind: 'bill'; bill: DueBill };

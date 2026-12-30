@@ -7,7 +7,7 @@ import { HEADER, PeriodHeader } from '@/components/period-header';
 import { SwipePager } from '@/components/swipe-pager';
 import { StrawPaper } from '@/components/woven';
 import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
-import { weekDates, weekStart } from '@/domain/week';
+import { WEEK_STARTS_ON, weekDates, weekStart } from '@/domain/week';
 import { useDays } from '@/features/today/use-days';
 import { t } from '@/i18n';
 import { colors } from '@/theme';
@@ -22,18 +22,18 @@ export function WeekScreen() {
   const router = useRouter();
   const { today, dayOf, openDay } = useDays();
 
-  const thisWeek = weekStart(today);
+  const thisWeek = weekStart(today, WEEK_STARTS_ON);
   // Page positions stay tied to the week the screen opened, even if a new week starts.
   const [openedOn] = useState(thisWeek);
   // null follows this week.
   const [picked, setPicked] = useState<PlannerDate | null>(null);
-  const monday = picked ?? thisWeek;
+  const openWeek = picked ?? thisWeek;
 
   const goTo = (next: PlannerDate) => {
     setPicked(next === thisWeek ? null : next);
     AccessibilityInfo.announceForAccessibility(t.weekRangeSpoken(next));
   };
-  const step = (weeks: number) => goTo(addDays(monday, weeks * 7));
+  const step = (weeks: number) => goTo(addDays(openWeek, weeks * 7));
 
   const open = useCallback(
     (date: PlannerDate) => {
@@ -66,22 +66,22 @@ export function WeekScreen() {
         {space !== null && (
           <>
             <PeriodHeader
-              title={t.weekRange(monday)}
-              spokenTitle={t.weekRangeSpoken(monday)}
+              title={t.weekRange(openWeek)}
+              spokenTitle={t.weekRangeSpoken(openWeek)}
               oneRow={grid}
               previousLabel={t.previousWeek}
               nextLabel={t.nextWeek}
               nowHint={t.thisWeek}
               onStep={step}
-              onNow={monday === thisWeek ? undefined : () => goTo(thisWeek)}
+              onNow={openWeek === thisWeek ? undefined : () => goTo(thisWeek)}
             />
             {grid ? (
-              <SwipePager index={daysBetween(openedOn, monday) / 7} height={pageHeight} onTurn={step}>
-                {(offset) => <View style={styles.grid}>{boxes(addDays(monday, offset * 7), box)}</View>}
+              <SwipePager index={daysBetween(openedOn, openWeek) / 7} height={pageHeight} onTurn={step}>
+                {(offset) => <View style={styles.grid}>{boxes(addDays(openWeek, offset * 7), box)}</View>}
               </SwipePager>
             ) : (
               // The key starts each week at the top.
-              <ScrollView key={monday} contentContainerStyle={styles.list}>{boxes(monday)}</ScrollView>
+              <ScrollView key={openWeek} contentContainerStyle={styles.list}>{boxes(openWeek)}</ScrollView>
             )}
           </>
         )}

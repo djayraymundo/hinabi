@@ -10,7 +10,7 @@ import { SwipePager } from '@/components/swipe-pager';
 import { StrawPaper } from '@/components/woven';
 import { periodOf, type Period } from '@/domain/bills';
 import type { PlannerDate } from '@/domain/dates';
-import { addMonths, monthGrid, monthsBetween } from '@/domain/month';
+import { addMonths, MONTH_STARTS_ON, monthGrid, monthsBetween } from '@/domain/month';
 import { weekDates, weekStart } from '@/domain/week';
 import { useDays } from '@/features/today/use-days';
 import { t } from '@/i18n';
@@ -73,8 +73,8 @@ export function MonthScreen() {
             onNow={month === thisMonth ? undefined : () => goTo(thisMonth)}
           />
           <View style={styles.names}>
-            {weekDates(weekStart(today)).map((date, i) => (
-              <AppText key={t.dayName(date)} variant="bodyBold" maxFontSizeMultiplier={MAX_SCALE} accessibilityLabel={t.dayName(date)} style={styles.name}>{t.columnLetters[i]}</AppText>
+            {weekDates(weekStart(today, MONTH_STARTS_ON)).map((date) => (
+              <AppText key={t.dayName(date)} variant="bodyBold" maxFontSizeMultiplier={MAX_SCALE} accessibilityLabel={t.dayName(date)} style={styles.name}>{t.columnLetter(date)}</AppText>
             ))}
           </View>
           <View style={styles.clip} onLayout={(e) => setArea({ y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height })}>

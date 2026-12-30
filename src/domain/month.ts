@@ -2,11 +2,14 @@ import { periodOf, type Period } from './bills.ts';
 import { addDays, fromLocalDate, toLocalDate, type PlannerDate } from './dates.ts';
 import { weekDates, weekStart } from './week.ts';
 
-/** The month as 4 to 6 weeks, Monday to Sunday. Null is a blank box outside the month. */
+/** The first column in Month. 0 is Sunday, 1 is Monday. Week has its own, `WEEK_STARTS_ON`. */
+export const MONTH_STARTS_ON = 0;
+
+/** The month as 4 to 6 weeks, from `MONTH_STARTS_ON`. Null is a blank box outside the month. */
 export function monthGrid(period: Period): (PlannerDate | null)[][] {
   const weeks = [];
-  for (let monday = weekStart(`${period}-01`); periodOf(monday) <= period; monday = addDays(monday, 7)) {
-    weeks.push(weekDates(monday).map((date) => (periodOf(date) === period ? date : null)));
+  for (let start = weekStart(`${period}-01`, MONTH_STARTS_ON); periodOf(start) <= period; start = addDays(start, 7)) {
+    weeks.push(weekDates(start).map((date) => (periodOf(date) === period ? date : null)));
   }
   return weeks;
 }

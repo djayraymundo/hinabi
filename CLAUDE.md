@@ -75,15 +75,16 @@ Today is the home screen.
 
 ### Week and Month
 
-* **Week** is a planner spread: the whole week on one screen, 2 columns by 4 rows, Lunes to Linggo left to right, then down. The 8th box is "Buod ng linggo": unpaid bills due and unfinished Big 3 that week.
+* **Week** is a planner spread: the whole week on one screen, 2 columns by 4 rows, Linggo to Sabado left to right, then down. The 8th box is "Buod ng linggo": unpaid bills due and unfinished Big 3 that week.
   * Each box shows the full day name and date, Sahod, Petsa de Peligro, and holiday labels, then Big 3, time blocks, and bills. Only whole lines that fit are shown, with "+2 pa" beside the date for the rest.
   * Today has a border and the label "Ngayon". Petsa de Peligro days have a gentle highlight.
-  * The date range uses "-": "Enero 11 - 17, 2027", "Marso 29 - Abril 4, 2027", "Disyembre 28, 2026 - Enero 3, 2027". Screen readers say "hanggang".
+  * The date range uses "-": "Enero 10 - 16, 2027", "Marso 28 - Abril 3, 2027", "Disyembre 27, 2026 - Enero 2, 2027". Screen readers say "hanggang".
   * Swipe up for next week and down for the previous week. Arrow buttons beside the date range do the same, with a "Ngayon" button when away from this week.
   * Week is read-only. Big 3 items show small done and not-done marks that cannot be tapped. Tapping anywhere in a day box opens that day in Today, where items are marked done.
   * Each item takes one compact line at 15pt text, so all 3 Big 3 items fit on a normal phone. Screen readers hear every item in the box, including hidden ones, and whether each Big 3 is done.
   * When larger system text makes the boxes too small, Week becomes a scrollable one-column list that changes weeks with the arrows only.
-* **Month** is one month on one screen, Lunes to Linggo, with 4 to 6 rows. It is read-only.
+* **Month** is one month on one screen, Linggo to Sabado, with 4 to 6 rows. It is read-only.
+  * The first day is set separately for each view: `WEEK_STARTS_ON` in `src/domain/week.ts` and `MONTH_STARTS_ON` in `src/domain/month.ts`.
   * Swipe up for the next month and down for the previous one. The header is the same as Week, with the full month and year.
   * Small shapes show what a day has: circle for "May plano" (Big 3 or time blocks), filled square for "May babayaran" (something is still unpaid), outlined square for "Bayad na lahat" (every bill that day is paid), diamond for "Sahod", triangle for "Holiday". Petsa de Peligro has a gentle highlight with a dashed edge. A legend explains them. Hiding it is remembered, and a small link shows it again.
   * Tapping a date opens a small sheet with its full date, Big 3, time blocks, bills due, sahod, and holidays. The date stays visible above the sheet, and another date can be tapped while it is open. "Buksan ang araw" opens the date in Today.
@@ -210,7 +211,7 @@ Plans are dyed strips woven into the page. `design/directions.html` is the visua
 * **Cover:** stepped diamond banig weave with a plain name plate
 * **Today header:** one woven band at the top. Do not add more patterns to this screen.
 * **Date:** the full day name large, with the full date smaller below it: "Miyerkules", then "Enero 13, 2027". Both lines open the date picker.
-* **Day and month names:** never abbreviate them in Tagalog anywhere in the app. Always write Lunes to Linggo and Enero to Disyembre in full. The only exception is the Month column headers, which use the English letters M T W T F S S, starting on Monday. Screen readers hear the full Tagalog names.
+* **Day and month names:** never abbreviate them in Tagalog anywhere in the app. Always write Lunes to Linggo and Enero to Disyembre in full. The only exception is the Month column headers, which use the English letters S M T W T F S, starting on Sunday. Screen readers hear the full Tagalog names.
 * **Payday summary:** two lines at most. Tapping it opens Bayarin.
 * **Big 3:** solid dyed strips with woven ends. This is the only section with solid strips.
 * **Time blocks:** straw background, thin colored woven edge, dark text
