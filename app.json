@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Hinabi",
+    "slug": "hinabi",
+    "scheme": "hinabi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#E8E4C8",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-splash-screen"
+    ]
+  }
+}

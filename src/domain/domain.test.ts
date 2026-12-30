@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { addDays, daysBetween, fromLocalDate, toLocalDate } from './dates.ts';
+import { moveToNextDay, type Day } from './day.ts';
+import { formatPeso } from './money.ts';
+
+test('dates cross months, years, and leap days', () => {
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(addDays('2027-03-01', -1), '2027-02-28');
+  assert.equal(addDays('2028-02-28', 1), '2028-02-29');
+  assert.equal(daysBetween('2026-12-31', '2027-01-02'), 2);
+  assert.equal(fromLocalDate(toLocalDate('2027-01-13')), '2027-01-13');
+  // Just after local midnight is still the local day, whatever UTC says.
+  assert.equal(fromLocalDate(new Date(2027, 0, 13, 0, 5)), '2027-01-13');
+});
+
+test('pesos', () => {
+  assert.equal(formatPeso(0), '₱0');
+  assert.equal(formatPeso(367900), '₱3,679');
+  assert.equal(formatPeso(123456705), '₱1,234,567.05');
+});
+
+const day = (...ids: string[]): Day => ({
+  big3: ids.map((id) => ({ id, text: id, done: false })),
+  blocks: [],
+  meals: { almusal: '', tanghalian: '', merienda: '', hapunan: '' },
+  tubig: 0,
+  kape: 0,
+  stickers: [],
+});
+const ids = (d: Day) => d.big3.map((i) => i.id).join();
+
+test('moving to the next day', () => {
+  const moved = moveToNextDay(day('a', 'b'), day('x', 'y'), 'a')!;
+  assert.deepEqual(moved.map(ids), ['b', 'x,y,a']);
+
+  const full = day('x', 'y', 'z');
+  assert.equal(moveToNextDay(day('a', 'b'), full, 'a'), null);
+  assert.deepEqual(moveToNextDay(day('a', 'b'), full, 'a', 'y')!.map(ids), ['y,b', 'x,a,z']);
+  assert.equal(moveToNextDay(day('b'), day(), 'a'), null);
+});
