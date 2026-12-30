@@ -1,8 +1,9 @@
-import type { BillDue, BillSummary } from '@/domain/bills';
+import type { BillSummary } from '@/domain/bills';
 import type { PlannerDate } from '@/domain/dates';
 import type { Meal } from '@/domain/day';
 import type { Holiday } from '@/domain/holidays';
 import { formatPeso } from '@/domain/money';
+import type { DueBill } from '@/domain/week';
 
 import app from '../../app.json';
 import { dayName, fullDate, monthDay, monthName, weekRange } from './dates';
@@ -41,12 +42,20 @@ export const t = {
   previousWeek: 'Nakaraang linggo',
   thisWeek: 'Bumalik sa linggong ito',
   openDay: 'Buksan sa Today',
-  weekEmpty: 'Wala pang plano sa linggong ito. Pumili ng araw para magsimula.',
+  weekEmpty: 'Wala pang plano. Pumili ng araw para magsimula.',
   paydayMark: { sahod: 'Sahod', peligro: 'Petsa de Peligro' },
   holiday: ({ name, type }: Holiday) => (type === 'special_working' ? `${name} (may pasok)` : name),
-  moreBlocks: (n: number) => `at ${n} pang plano`,
-  weekBill: ({ name, amountCentavos, paid }: BillDue & { paid: boolean }, past: boolean) =>
-    `${paid ? 'Bayad na' : 'Bayaran'}: ${name}${amountCentavos === null ? '' : `, ${formatPeso(amountCentavos)}`}${past && !paid ? ' (lampas na sa petsa)' : ''}`,
+  moreItems: (n: number) => `+${n} pa`,
+  // The status comes first, so a long name never hides it.
+  weekBill: ({ name, amountCentavos, paid }: DueBill, past: boolean) =>
+    `${paid ? 'Bayad na' : past ? 'Lampas na' : 'Bayaran'}: ${name}${amountCentavos === null ? '' : `, ${formatPeso(amountCentavos)}`}`,
+  weekSummary: 'Buod ng linggo',
+  weekBills: ({ billCount, totalCentavos, withoutAmount }: BillSummary) => {
+    if (billCount === 0) return 'Walang bayarin';
+    return withoutAmount === billCount ? `${billCount} bayarin` : `${billCount} bayarin, ${formatPeso(totalCentavos)}`;
+  },
+  weekWithoutAmount: (n: number) => `${n} walang halaga`,
+  weekBig3: (n: number) => (n === 0 ? 'Walang natitirang Big 3' : `${n} natitirang Big 3`),
 
   payday: (nights: number) => (nights === 0 ? 'Sahod na ngayon.' : `${nights} tulog na lang, sahod na.`),
   bills: ({ billCount, totalCentavos, withoutAmount }: BillSummary) => {

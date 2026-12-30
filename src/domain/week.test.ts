@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { firstBlocks, weekDates, weekStart } from './week.ts';
+import { weekDates, weekItems, weekStart } from './week.ts';
 
 test('a week runs from Monday to Sunday', () => {
   assert.equal(weekStart('2027-01-11'), '2027-01-11'); // Monday
@@ -18,9 +18,17 @@ test('weeks cross months, years, and leap days', () => {
   assert.equal(weekDates('2027-02-22')[6], '2027-02-28');
 });
 
-test('a day shows its two earliest plans and counts the rest', () => {
-  const at = (...hours: number[]) => hours.map((hour) => ({ hour, text: '' }));
-  assert.deepEqual(firstBlocks(at(15, 7, 9)), { shown: at(7, 9), more: 1 });
-  assert.deepEqual(firstBlocks(at(9)), { shown: at(9), more: 0 });
-  assert.deepEqual(firstBlocks([]), { shown: [], more: 0 });
+test('a day lists Big 3 first, then plans by hour, then bills', () => {
+  const day = {
+    big3: [{ id: 'a', text: 'Una', done: true }, { id: 'b', text: 'Pangalawa', done: false }],
+    blocks: [{ hour: 15, text: 'Tawag' }, { hour: 7, text: 'Hatid' }],
+    meals: { almusal: '', tanghalian: '', merienda: '', hapunan: '' },
+    tubig: 0,
+    kape: 0,
+    stickers: [],
+  };
+  const bill = { billId: 'k', period: '2027-01', name: 'Kuryente', amountCentavos: null, dueDate: '2027-01-15', paid: false };
+  const names = weekItems(day, [bill]).map((i) => (i.kind === 'big3' ? i.item.text : i.kind === 'block' ? i.block.text : i.bill.name));
+  assert.equal(names.join(), 'Una,Pangalawa,Hatid,Tawag,Kuryente');
+  assert.equal(day.blocks[0].hour, 15); // the saved day is left as it was
 });

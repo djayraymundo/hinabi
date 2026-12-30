@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { billsBeforePayday, billsDueOn, dueDateIn, editBill, newBill, nextPeriod, recentlyPaid, unpaidBills, type Bill, type Payment } from './bills.ts';
+import { billsBeforePayday, billsDueOn, dueDateIn, editBill, newBill, nextPeriod, recentlyPaid, unpaidBills, unpaidDueOn, type Bill, type Payment } from './bills.ts';
 
 const bill = (change: Partial<Bill> = {}): Bill => ({ id: 'a', name: 'Kuryente', amountCentavos: 100_000, dueDay: 10, firstPeriod: '2027-01', lastPeriod: null, ...change });
 const pay = (b: Bill, period: string, paidOn: string): Payment => ({ billId: b.id, period, name: b.name, amountCentavos: b.amountCentavos, dueDate: dueDateIn(period, b.dueDay), paidOn });
@@ -37,6 +37,14 @@ test('bills due on one date, paid or not', () => {
   assert.deepEqual(on('2027-01-31', paid, edited), [['Kuryente', 100_000, true]]);
   assert.deepEqual(on('2027-01-05', paid, edited), []);
   assert.deepEqual(on('2027-02-05', paid, edited), [['Meralco', 1, false]]);
+});
+
+test('unpaid bills due in a week that crosses the year', () => {
+  const week = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'];
+  const kuryente = bill({ dueDay: 31, firstPeriod: '2026-12' });
+  const bills = [kuryente, bill({ id: 'b', dueDay: 2, amountCentavos: null }), bill({ id: 'c', dueDay: 4 })];
+  assert.deepEqual(unpaidDueOn(bills, [], week), { billCount: 2, totalCentavos: 100_000, withoutAmount: 1 });
+  assert.deepEqual(unpaidDueOn(bills, [pay(kuryente, '2026-12', '2026-12-30')], week), { billCount: 1, totalCentavos: 0, withoutAmount: 1 });
 });
 
 test('each month is paid by itself', () => {

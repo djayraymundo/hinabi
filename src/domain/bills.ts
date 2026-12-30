@@ -95,14 +95,19 @@ export function unpaidBills(bills: Bill[], payments: Payment[], before: PlannerD
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
 
+const summarize = (due: BillDue[]): BillSummary => ({
+  billCount: due.length,
+  totalCentavos: due.reduce((sum, b) => sum + (b.amountCentavos ?? 0), 0),
+  withoutAmount: due.filter((b) => b.amountCentavos === null).length,
+});
+
+/** Unpaid bills due on any of these dates. */
+export const unpaidDueOn = (bills: Bill[], payments: Payment[], dates: PlannerDate[]): BillSummary =>
+  summarize(dates.flatMap((date) => billsDueOn(bills, payments, date).filter((b) => !b.paid)));
+
 /** Bago Mag-Sahod: unpaid bills due before the payday, including overdue ones. */
 export function billsBeforePayday(bills: Bill[], payments: Payment[], payday: PlannerDate): BillSummary {
-  const due = unpaidBills(bills, payments, payday).filter((b) => b.dueDate < payday);
-  return {
-    billCount: due.length,
-    totalCentavos: due.reduce((sum, b) => sum + (b.amountCentavos ?? 0), 0),
-    withoutAmount: due.filter((b) => b.amountCentavos === null).length,
-  };
+  return summarize(unpaidBills(bills, payments, payday).filter((b) => b.dueDate < payday));
 }
 
 /** Paid this month, or paid for this month or later. Older records are kept but not listed. */

@@ -63,9 +63,14 @@ Today is the home screen.
 
 ### Week and Month
 
-* Week shows Big 3, time blocks, bills due, and payday markers.
+* **Week** is a planner spread: the whole week on one screen, 2 columns by 4 rows, Lunes to Linggo left to right, then down. The 8th box is "Buod ng linggo": unpaid bills due and unfinished Big 3 that week.
+  * Each box shows the full day name and date, Sahod, Petsa de Peligro, and holiday labels, then Big 3, time blocks, and bills. Only whole lines that fit are shown, with "+2 pa" beside the date for the rest.
+  * Today has a border and the label "Ngayon". Petsa de Peligro days have a gentle highlight.
+  * Swipe up for next week and down for the previous week. Arrow buttons beside the date range do the same, with a "Ngayon" button when away from this week. Today still swipes left and right.
+  * Tapping a Big 3 box marks it done. Its tap area is 48dp, so a box fits fewer Big 3 rows on small phones.
+  * When larger system text makes the boxes too small, Week becomes a scrollable one-column list that changes weeks with the arrows only.
 * Month shows holidays, payday markers, bills due, and a dot for days with entries.
-* Tapping a day opens its Today sheet.
+* Tapping a day in Week or Month opens its Today sheet.
 * Stickers are editable on the daily sheet only.
 
 ### Pinoy Context Engine

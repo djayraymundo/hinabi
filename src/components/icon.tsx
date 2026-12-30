@@ -10,6 +10,7 @@ const paths = {
   settings: 'M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
   right: 'm9 5 7 7-7 7',
   down: 'm6 9 6 6 6-6',
+  up: 'm6 15 6-6 6 6',
   check: 'm4 13 5 5L20 6',
   minus: 'M6 12h12',
   plus: 'M6 12h12M12 6v12',
