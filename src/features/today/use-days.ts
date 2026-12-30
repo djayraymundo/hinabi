@@ -1,8 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { addDays, daysBetween, type PlannerDate } from '@/domain/dates';
 import { moveToNextDay, saveBig3, saveBlock, topZ, type Big3Item, type Day, type Meal, type Sticker } from '@/domain/day';
-import { sampleDay, samplePayday } from '@/mocks/sample-days';
+import { nextPayday } from '@/domain/payday';
+import { useProfile } from '@/features/settings/use-profile';
+import { sampleBills, sampleDay } from '@/mocks/sample-days';
 
 type Days = Record<PlannerDate, Day>;
 
@@ -29,8 +31,11 @@ export function useDays(openedOn: PlannerDate) {
   return { dayOf: (date: PlannerDate) => read(changed, date), edit };
 }
 
-export function usePayday(date: PlannerDate, openedOn: PlannerDate) {
-  return useMemo(() => samplePayday(daysBetween(openedOn, date)), [date, openedOn]);
+/** Null until a payday is set. The payday is real, the bills are still sample data. */
+export function usePayday(date: PlannerDate) {
+  const { profile } = useProfile();
+  const next = nextPayday(date, profile.payday, profile.movePayday);
+  return next && { nightsLeft: daysBetween(date, next), bills: sampleBills };
 }
 
 /** Everything a user can change on one date. */

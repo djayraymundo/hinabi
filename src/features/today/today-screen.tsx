@@ -117,7 +117,6 @@ export function TodayScreen() {
                 <DayPage
                   ref={current ? page : undefined}
                   date={d}
-                  openedOn={openedOn}
                   day={dayOf(d)}
                   nextDay={dayOf(addDays(d, 1))}
                   width={width}

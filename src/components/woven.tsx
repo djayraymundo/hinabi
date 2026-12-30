@@ -23,26 +23,35 @@ function weave(cols: number, rows: number) {
       threads += `${at}${over ? 'h' : 'v'}${CELL}`;
     }
   }
-  return { cells: Object.entries(cells), threads };
+  return { viewBox: `0 0 ${cols * CELL} ${rows * CELL}`, cells: Object.entries(cells), threads };
 }
 
 const band = weave(BAND.cols, BAND.rows);
+// Odd sizes put a whole diamond in the middle. Taller than any phone, so only the ends are cropped.
+const cover = weave(17, 49);
+
+function Weave({ pattern, height }: { pattern: ReturnType<typeof weave>; height: number | `${number}%` }) {
+  return (
+    <Svg width="100%" height={height} viewBox={pattern.viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden>
+      {pattern.cells.map(([color, d]) => (
+        <Path key={color} d={d} fill={color} />
+      ))}
+      <Path d={pattern.threads} stroke={colors.shade} />
+    </Svg>
+  );
+}
 
 /** The one patterned band on the Today sheet. */
 export function WovenBand() {
+  return <Weave pattern={band} height={BAND_HEIGHT} />;
+}
+
+/** The stepped diamond weave of the planner cover. Fills its parent. */
+export function CoverWeave() {
   return (
-    <Svg
-      width="100%"
-      height={BAND_HEIGHT}
-      viewBox={`0 0 ${BAND.cols * CELL} ${BAND.rows * CELL}`}
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden
-    >
-      {band.cells.map(([color, d]) => (
-        <Path key={color} d={d} fill={color} />
-      ))}
-      <Path d={band.threads} stroke={colors.shade} />
-    </Svg>
+    <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]} aria-hidden>
+      <Weave pattern={cover} height="100%" />
+    </View>
   );
 }
 

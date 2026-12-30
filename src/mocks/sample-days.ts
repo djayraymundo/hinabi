@@ -1,6 +1,6 @@
 // SAMPLE DATA, UI/UX phase only. Days are relative to the phone's current date.
 import type { Big3Item, Day } from '@/domain/day';
-import type { PaydaySummary } from '@/i18n';
+import type { BillSummary } from '@/i18n';
 
 const big3 = (day: string, ...items: [text: string, done?: boolean][]): Big3Item[] =>
   items.map(([text, done = false], i) => ({ id: `${day}-${i}`, text, done }));
@@ -52,15 +52,13 @@ const days: Record<number, Day> = {
 
 export const sampleDay = (offsetFromToday: number): Day => days[offsetFromToday] ?? emptyDay;
 
-const DAYS_TO_PAYDAY = 2;
 const billAmounts = [218_000, 149_900, null]; // centavos
 
-/** Fixed sample numbers. The real payday and bill rules come later. */
-export const samplePayday = (offsetFromToday: number): PaydaySummary => ({
-  nightsLeft: (((DAYS_TO_PAYDAY - offsetFromToday) % 15) + 15) % 15,
+/** Fixed sample numbers. The real bill rules come later. */
+export const sampleBills: BillSummary = {
   billCount: billAmounts.length,
   totalCentavos: billAmounts.reduce<number>((sum, a) => sum + (a ?? 0), 0),
   withoutAmount: billAmounts.filter((a) => a === null).length,
-});
+};
 
 export const sampleMealChips = ['Sinigang', 'Tortang talong', 'Tirang adobo'];

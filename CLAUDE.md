@@ -42,6 +42,16 @@ Do not copy its artwork, covers, stickers, icons, copy, or exact screen layouts.
 
 Four tabs: `Today`, `Week`, `Month`, `Lists`. Settings opens from the header.
 
+Today is the home screen.
+
+### Cover and welcome
+
+* **Cover:** shown full screen on a fresh app launch, with a name plate: "Hinabi" and, if set, "Planner ni [name]". It swings open from the left to reveal Today in under 1 second, and a tap skips it. Never show it when returning from the background. With reduced motion, use a simple fade.
+* **Welcome, first use only:** (1) the cover, "Habiin natin ang araw mo.", and "Simulan"; (2) an optional name; (3) payday: 15 at 30, 5 at 20, Iba pa (one or two days of the month), or "Laktawan muna". It ends with the cover opening to Today. Screens 2 and 3 have a back button.
+* **Settings** edits the name and payday.
+* **No payday set:** Today shows "Ilagay ang araw ng sahod" instead of the payday summary. Tapping it opens Settings.
+* **UI/UX phase:** name and payday stay in memory, so every fresh launch shows the welcome. "Ulitin ang welcome" in Settings is temporary. Remove it before release.
+
 ### Today
 
 * **Big 3:** maximum of 3 priorities, with one-tap "Move to Tomorrow". If tomorrow already has 3, let the user choose what to replace or cancel.
@@ -115,7 +125,7 @@ Install native and Expo packages with `npx expo install`. Before adding a depend
 ```text
 src/
   app/            Expo Router screens, kept thin
-  features/       today, week, month, bills, palengke, lists, stickers, settings
+  features/       today, week, month, bills, palengke, lists, stickers, settings, welcome
   domain/         pure TypeScript: dates, payday, bills, holidays, messenger
   data/           SQLite client, migrations, repositories, backup
   entitlements/   useEntitlements()
@@ -162,6 +172,7 @@ assets/           covers, stickers, fonts, holiday data
 * Types: `regular`, `special_non_working`, `special_working`.
 * Each entry stores its date, name, type, source proclamation, and `isTentative`.
 * Use Proclamation No. 1427, s. 2026 as the source for 2027. Check every date against the official text.
+* The 2027 dates in `src/domain/holidays.ts` match news lists but are not yet checked against the official text. Do this before release.
 * Eid'l Fitr and Eid'l Adha are proclaimed separately. Mark them tentative until then, and do not use tentative dates to move paydays.
 
 ## 8. Design and Voice

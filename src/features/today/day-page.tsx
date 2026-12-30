@@ -26,7 +26,6 @@ export type DayPageHandle = { addSticker: (art: string) => void };
 type Props = {
   ref?: Ref<DayPageHandle>;
   date: PlannerDate;
-  openedOn: PlannerDate;
   day: Day;
   nextDay: Day;
   width: number;
@@ -39,10 +38,10 @@ type Props = {
 };
 
 /** One day's sheet. Memoized, so the pages waiting on each side do not re-render with every tap. */
-export const DayPage = memo(function DayPage({ ref, date, openedOn, day, nextDay, width, selectedSticker, edit, onGoTo, onPickDate, onSelectSticker, onRemoveSticker }: Props) {
+export const DayPage = memo(function DayPage({ ref, date, day, nextDay, width, selectedSticker, edit, onGoTo, onPickDate, onSelectSticker, onRemoveSticker }: Props) {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
-  const payday = usePayday(date, openedOn);
+  const payday = usePayday(date);
   const actions = dayActions(date, edit);
 
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -111,10 +110,10 @@ export const DayPage = memo(function DayPage({ ref, date, openedOn, day, nextDay
           </Pressable>
         </View>
 
-        <Pressable accessibilityRole="button" accessibilityHint={t.openBills} onPress={() => router.navigate('/lists')} style={({ pressed }) => [styles.payday, pressed && styles.pressed]}>
+        <Pressable accessibilityRole="button" accessibilityHint={payday ? t.openBills : undefined} onPress={() => router.navigate(payday ? '/lists' : '/settings')} style={({ pressed }) => [styles.payday, pressed && styles.pressed]}>
           <View style={styles.fill}>
-            <AppText variant="bodyBold" numberOfLines={1} adjustsFontSizeToFit>{t.payday(payday.nightsLeft)}</AppText>
-            <AppText numberOfLines={1} adjustsFontSizeToFit>{t.bills(payday)}</AppText>
+            <AppText variant="bodyBold" numberOfLines={1} adjustsFontSizeToFit>{payday ? t.payday(payday.nightsLeft) : t.setPayday}</AppText>
+            {payday && <AppText numberOfLines={1} adjustsFontSizeToFit>{t.bills(payday.bills)}</AppText>}
           </View>
           <Icon name="right" size={20} />
         </Pressable>

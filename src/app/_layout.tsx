@@ -11,6 +11,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { ProfileProvider } from '@/features/settings/use-profile';
+import { PlannerCover } from '@/features/welcome/planner-cover';
 import { t } from '@/i18n';
 import { colors, fonts } from '@/theme';
 
@@ -37,18 +39,22 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: colors.straw },
-          headerTintColor: colors.talong,
-          headerTitleStyle: { fontFamily: fonts.handBold },
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: colors.straw },
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="settings" options={{ title: t.settings }} />
-      </Stack>
+      <ProfileProvider>
+        <PlannerCover>
+          <Stack
+            screenOptions={{
+              headerStyle: { backgroundColor: colors.straw },
+              headerTintColor: colors.talong,
+              headerTitleStyle: { fontFamily: fonts.handBold },
+              headerShadowVisible: false,
+              contentStyle: { backgroundColor: colors.straw },
+            }}
+          >
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="settings" options={{ title: t.settings }} />
+          </Stack>
+        </PlannerCover>
+      </ProfileProvider>
     </GestureHandlerRootView>
   );
 }

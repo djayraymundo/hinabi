@@ -2,14 +2,15 @@ import { toLocalDate, type PlannerDate } from '@/domain/dates';
 import type { Meal } from '@/domain/day';
 import { formatPeso } from '@/domain/money';
 
+import app from '../../app.json';
+
 const DAYS = ['Lin', 'Lun', 'Mar', 'Miy', 'Huw', 'Biy', 'Sab'];
 const MONTHS = [
   'Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo',
   'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre',
 ];
 
-export type PaydaySummary = {
-  nightsLeft: number;
+export type BillSummary = {
   billCount: number;
   totalCentavos: number;
   /** How many of `billCount` have no amount yet. */
@@ -40,7 +41,7 @@ export const t = {
   nowLabel: 'Bumalik sa araw na ito',
 
   payday: (nights: number) => (nights === 0 ? 'Sahod na ngayon.' : `${nights} tulog na lang, sahod na.`),
-  bills: ({ billCount, totalCentavos, withoutAmount }: PaydaySummary) => {
+  bills: ({ billCount, totalCentavos, withoutAmount }: BillSummary) => {
     if (billCount === 0) return 'Walang bayarin bago mag-sahod';
     const missing = withoutAmount ? ` (${withoutAmount} walang halaga)` : '';
     // No total when no bill has an amount, since "₱0" would be wrong.
@@ -48,6 +49,29 @@ export const t = {
     return `${billCount} bayarin${total}${missing}`;
   },
   openBills: 'Buksan ang Bayarin',
+  setPayday: 'Ilagay ang araw ng sahod',
+
+  appName: app.expo.name,
+  plannerOf: (name: string) => `Planner ni ${name}`,
+  openPlanner: 'Buksan ang planner',
+  back: 'Bumalik',
+  next: 'Susunod',
+  start: 'Simulan',
+  welcomeLine: 'Habiin natin ang araw mo.',
+  askName: "Anong itatawag namin sa'yo?",
+  askNameNote: 'Puwedeng iwanang blangko.',
+  name: 'Pangalan',
+  noName: 'Wala pang pangalan',
+  askPayday: 'Kailan ang sahod mo?',
+  paydayDays: 'Araw ng sahod',
+  paydayPreset: (days: number[]) => days.join(' at '),
+  paydayOther: 'Iba pa',
+  paydayOtherNote: 'Pumili ng isa o dalawang araw. Kung wala ang araw na iyon sa buwan, ang huling araw ng buwan ang gagamitin.',
+  paydayDay: (day: number) => `Ika-${day} ng buwan`,
+  skip: 'Laktawan muna',
+  movePayday: 'Agahan ang sahod kapag weekend o holiday',
+  repeatWelcome: 'Ulitin ang welcome',
+  repeatWelcomeNote: 'Pansamantala, para sa testing. Mabubura ang pangalan at araw ng sahod.',
 
   big3: 'Big 3',
   big3Empty: 'Wala pang plano. Simulan natin sa isa.',

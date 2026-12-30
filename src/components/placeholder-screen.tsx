@@ -7,13 +7,13 @@ import { spacing } from '@/theme';
 import { AppText } from './app-text';
 import { StrawPaper } from './woven';
 
-export function PlaceholderScreen({ name, underHeader = false }: { name: string; underHeader?: boolean }) {
+export function PlaceholderScreen({ name }: { name: string }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.fill}>
       <StrawPaper />
-      <View style={[styles.body, { paddingTop: underHeader ? spacing.md : insets.top + spacing.lg }]}>
-        {!underHeader && <AppText variant="date" accessibilityRole="header">{name}</AppText>}
+      <View style={[styles.body, { paddingTop: insets.top + spacing.lg }]}>
+        <AppText variant="date" accessibilityRole="header">{name}</AppText>
         <AppText variant="empty">{t.notBuilt(name)}</AppText>
       </View>
     </View>
